@@ -1,0 +1,140 @@
+<main class="login-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Varmala home">
+      <span class="brand-mark">व</span>
+      <span>
+        <strong>वरमाला</strong>
+        <small>{{ t('brandTagline') }}</small>
+      </span>
+    </a>
+
+    <div class="topbar-actions">
+      <span class="secure-label">◆ {{ t('secureLogin') }}</span>
+      <div class="language-switch" [attr.aria-label]="t('language')">
+        <button type="button" [class.active]="language() === 'en'" (click)="setLanguage('en')">EN</button>
+        <button type="button" [class.active]="language() === 'mr'" (click)="setLanguage('mr')">मराठी</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="login-layout">
+    <aside class="login-story">
+      <div class="story-content">
+        <p class="eyebrow">{{ t('welcomeBack') }}</p>
+        <h2>परंपरेचा मान,<br />नात्यांचा सन्मान.</h2>
+        <p>{{ t('brandTagline') }}</p>
+        <div class="story-trust">
+          <span>✓</span>
+          <p>{{ t('privacy') }}</p>
+        </div>
+      </div>
+      <div class="story-pattern" aria-hidden="true"></div>
+    </aside>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <p class="eyebrow">{{ t('secureLogin') }}</p>
+        <h1>{{ t('loginTitle') }}</h1>
+        <p class="subtitle">{{ t('loginSubtitle') }}</p>
+
+        <div class="mode-switch" role="tablist" [attr.aria-label]="t('login')">
+          <button
+            type="button"
+            role="tab"
+            [class.active]="loginMode() === 'password'"
+            [attr.aria-selected]="loginMode() === 'password'"
+            (click)="setMode('password')"
+          >
+            {{ t('passwordLogin') }}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [class.active]="loginMode() === 'otp'"
+            [attr.aria-selected]="loginMode() === 'otp'"
+            (click)="setMode('otp')"
+          >
+            {{ t('otpLogin') }}
+          </button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <label>
+            <span>{{ t('mobileNumber') }} <em>*</em></span>
+            <div class="mobile-input">
+              <span>+91</span>
+              <input
+                type="tel"
+                maxlength="10"
+                inputmode="numeric"
+                autocomplete="tel"
+                formControlName="mobileNumber"
+                [placeholder]="t('mobileHint')"
+              />
+            </div>
+            @if (form.controls.mobileNumber.touched && form.controls.mobileNumber.invalid) {
+              <small class="error">{{ t('invalidMobile') }}</small>
+            }
+          </label>
+
+          @if (loginMode() === 'password') {
+            <label>
+              <span>{{ t('password') }} <em>*</em></span>
+              <div class="password-input">
+                <input
+                  [type]="passwordVisible() ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  formControlName="password"
+                  [placeholder]="t('passwordHint')"
+                />
+                <button type="button" (click)="togglePasswordVisibility()" [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'">
+                  {{ passwordVisible() ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+              <small class="hint">{{ t('demoPassword') }}</small>
+            </label>
+          } @else {
+            <label>
+              <span>{{ t('otp') }} <em>*</em></span>
+              <div class="otp-input">
+                <input
+                  type="text"
+                  maxlength="6"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  formControlName="otp"
+                  [placeholder]="t('otpHint')"
+                />
+                <button type="button" [disabled]="busy()" (click)="sendOtp()">
+                  {{ otpSent() ? t('resendOtp') : t('sendOtp') }}
+                </button>
+              </div>
+              <small class="hint">{{ t('demoOtp') }}</small>
+            </label>
+          }
+
+          @if (errorMessage()) {
+            <p class="error-banner" role="alert">{{ errorMessage() }}</p>
+          }
+
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="rememberMe" />
+              <span>{{ t('rememberMe') }}</span>
+            </label>
+            <a routerLink="/auth/forgot-password">{{ t('forgotPassword') }}</a>
+          </div>
+
+          <button type="submit" class="primary-button" [disabled]="busy()">
+            {{ busy() ? t('loggingIn') : t('login') }}
+          </button>
+        </form>
+
+        <div class="new-member">
+          <span>{{ t('newToVarmala') }}</span>
+          <a routerLink="/register">{{ t('createProfile') }} →</a>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>

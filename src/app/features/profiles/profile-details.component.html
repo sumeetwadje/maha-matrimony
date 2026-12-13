@@ -1,0 +1,174 @@
+<div class="details-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Varmala home">
+      <span class="brand-mark">व</span>
+      <span><strong>वरमाला</strong><small>Varmala</small></span>
+    </a>
+    <nav>
+      <a routerLink="/member/dashboard">Dashboard</a>
+      <a routerLink="/member/search">Search</a>
+      <a class="active" routerLink="/member/recommended-matches">Matches</a>
+    </nav>
+    <a class="avatar" routerLink="/member/settings" aria-label="Account settings">P</a>
+  </header>
+
+  @if (profile(); as profile) {
+    <main>
+      <a class="back-link" routerLink="/member/search">← Back to search</a>
+
+      @if (actionMessage()) {
+        <p class="action-message" role="status">{{ actionMessage() }}</p>
+      }
+
+      <section class="profile-hero">
+        <div class="photo-area">
+          <div class="main-photo">
+            <img [src]="selectedPhoto()" [alt]="profile.name" />
+            <span class="verified">✓ Verified profile</span>
+          </div>
+          <div class="photo-thumbnails">
+            @for (photo of profile.photos; track photo) {
+              <button type="button" [class.active]="selectedPhoto() === photo" (click)="selectPhoto(photo)">
+                <img [src]="photo" [alt]="profile.name + ' photograph'" />
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="profile-summary">
+          <p class="eyebrow">{{ profile.community }} · {{ profile.surname }}</p>
+          <h1>{{ profile.name }} <span>{{ profile.age }}</span></h1>
+          <p class="location">{{ profile.location }}</p>
+          <p class="summary-text">{{ profile.about }}</p>
+
+          <div class="summary-facts">
+            <div><span>Height</span><strong>{{ profile.height }}</strong></div>
+            <div><span>Education</span><strong>{{ profile.education }}</strong></div>
+            <div><span>Profession</span><strong>{{ profile.profession }}</strong></div>
+            <div><span>Income</span><strong>{{ profile.annualIncome }}</strong></div>
+          </div>
+
+          <div class="compatibility">
+            <span>{{ profile.compatibility }}%</span>
+            <div><strong>Compatibility</strong><small>Based on your preferences</small></div>
+          </div>
+
+          <div class="primary-actions">
+            <button type="button" [disabled]="isInterestSent()" (click)="expressInterest()">
+              {{ isInterestSent() ? 'Interest sent' : 'Express interest' }}
+            </button>
+            <button type="button" (click)="shortlist()">
+              {{ isShortlisted() ? '✓ Shortlisted' : '♡ Shortlist' }}
+            </button>
+          </div>
+          <div class="secondary-actions">
+            <button type="button" routerLink="/member/messaging">Message</button>
+            <button type="button" (click)="reportProfile()">Report</button>
+            <button type="button" [disabled]="isBlocked()" (click)="blockProfile()">
+              {{ isBlocked() ? 'Blocked' : 'Block' }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="details-layout">
+        <div class="details-column">
+          <section class="detail-card">
+            <p class="eyebrow">About</p>
+            <h2>About {{ profile.name }}</h2>
+            <p>{{ profile.about }}</p>
+          </section>
+
+          <section class="detail-card">
+            <p class="eyebrow">Personal details</p>
+            <h2>Personal information</h2>
+            <dl>
+              <div><dt>Age</dt><dd>{{ profile.age }} years</dd></div>
+              <div><dt>Height</dt><dd>{{ profile.height }}</dd></div>
+              <div><dt>Marital status</dt><dd>{{ profile.maritalStatus }}</dd></div>
+              <div><dt>Gender</dt><dd>{{ profile.gender }}</dd></div>
+            </dl>
+          </section>
+
+          <section class="detail-card">
+            <p class="eyebrow">Community</p>
+            <h2>Community and family details</h2>
+            <dl>
+              <div><dt>Community</dt><dd>{{ profile.community }}</dd></div>
+              <div><dt>Surname</dt><dd>{{ profile.surname }}</dd></div>
+              <div><dt>Native place</dt><dd>{{ profile.nativePlace }}</dd></div>
+              <div><dt>Family type</dt><dd>{{ profile.family.type }}</dd></div>
+            </dl>
+          </section>
+
+          <section class="detail-card">
+            <p class="eyebrow">Education & career</p>
+            <h2>Professional information</h2>
+            <dl>
+              <div><dt>Education</dt><dd>{{ profile.education }}</dd></div>
+              <div><dt>Profession</dt><dd>{{ profile.profession }}</dd></div>
+              <div><dt>Annual income</dt><dd>{{ profile.annualIncome }}</dd></div>
+            </dl>
+          </section>
+
+          <section class="detail-card">
+            <p class="eyebrow">Family</p>
+            <h2>Family background</h2>
+            <dl>
+              <div><dt>Family type</dt><dd>{{ profile.family.type }}</dd></div>
+              <div><dt>Family values</dt><dd>{{ profile.family.values }}</dd></div>
+              <div><dt>Father</dt><dd>{{ profile.family.father }}</dd></div>
+              <div><dt>Mother</dt><dd>{{ profile.family.mother }}</dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <aside class="detail-aside">
+          <section class="detail-card">
+            <p class="eyebrow">Native place</p>
+            <h2>Roots</h2>
+            <p>{{ profile.nativePlace }}</p>
+          </section>
+          <section class="detail-card">
+            <p class="eyebrow">Lifestyle</p>
+            <h2>Daily life</h2>
+            <dl>
+              <div><dt>Diet</dt><dd>{{ profile.lifestyle.diet }}</dd></div>
+              <div><dt>Drinking</dt><dd>{{ profile.lifestyle.drinking }}</dd></div>
+              <div><dt>Smoking</dt><dd>{{ profile.lifestyle.smoking }}</dd></div>
+            </dl>
+          </section>
+          <section class="detail-card">
+            <p class="eyebrow">Horoscope</p>
+            <h2>Astrological details</h2>
+            <dl>
+              <div><dt>Rashi</dt><dd>{{ profile.horoscope.rashi }}</dd></div>
+              <div><dt>Nakshatra</dt><dd>{{ profile.horoscope.nakshatra }}</dd></div>
+              <div><dt>Manglik</dt><dd>{{ profile.horoscope.manglik }}</dd></div>
+            </dl>
+          </section>
+          <section class="detail-card preference-card">
+            <p class="eyebrow">Partner preferences</p>
+            <h2>Looking for</h2>
+            <ul>
+              @for (preference of profile.preferences; track preference) {
+                <li>{{ preference }}</li>
+              }
+            </ul>
+          </section>
+          <div class="privacy-note">
+            <span>◆</span>
+            <p>Contact details remain private until shared by the member.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  } @else {
+    <main class="not-found">
+      <span>⌕</span>
+      <h1>Profile not found</h1>
+      <p>This profile may have been removed or the link is no longer active.</p>
+      <a routerLink="/member/search">Return to search</a>
+    </main>
+  }
+</div>

@@ -1,0 +1,273 @@
+<main class="onboarding-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Varmala home">
+      <span class="brand-mark">व</span>
+      <span>
+        <strong>वरमाला</strong>
+        <small>{{ t('brandTagline') }}</small>
+      </span>
+    </a>
+
+    <div class="topbar-actions">
+      <span class="secure-label">◆ {{ t('secureOnboarding') }}</span>
+      <div class="language-switch" aria-label="Language">
+        <button type="button" [class.active]="language() === 'en'" (click)="setLanguage('en')">EN</button>
+        <button type="button" [class.active]="language() === 'mr'" (click)="setLanguage('mr')">मराठी</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="onboarding-layout">
+    <aside class="progress-panel">
+      <div class="progress-heading">
+        <p>{{ t('step') }} {{ currentStep() }} {{ t('of') }} {{ steps.length }}</p>
+        <div class="progress-track" aria-hidden="true">
+          <span [style.width.%]="progress()"></span>
+        </div>
+      </div>
+
+      <ol class="step-list">
+        @for (stepName of steps; track stepName; let i = $index) {
+          <li
+            [class.active]="currentStep() === i + 1"
+            [class.complete]="isStepComplete(i + 1)"
+          >
+            <button
+              type="button"
+              [disabled]="!canNavigateTo(i + 1)"
+              (click)="goToStep(i + 1)"
+            >
+              <span>{{ isStepComplete(i + 1) ? '✓' : i + 1 }}</span>
+              <strong>{{ getStepName(i + 1) }}</strong>
+            </button>
+          </li>
+        }
+      </ol>
+
+      <div class="save-note">
+        <span>✓</span>
+        <div>
+          <strong>{{ t('savedAutomatically') }}</strong>
+          <small>
+            @switch (saveStatus()) {
+              @case ('saving') { {{ t('saving') }} }
+              @case ('saved') { {{ t('saved') }} }
+              @case ('failed') { {{ t('saveFailed') }} }
+              @default { {{ t('optional') }} }
+            }
+          </small>
+        </div>
+      </div>
+    </aside>
+
+    <section class="form-panel">
+      @if (profileId()) {
+        <div class="complete-state">
+          <span class="complete-icon">✓</span>
+          <p class="eyebrow">{{ t('secureOnboarding') }}</p>
+          <h1>{{ t('completeTitle') }}</h1>
+          <p>{{ t('completeSubtitle') }}</p>
+          <div class="profile-id">
+            <span>{{ t('profileId') }}</span>
+            <strong>{{ profileId() }}</strong>
+          </div>
+          <button type="button" class="primary-button" (click)="goToDashboard()">
+            {{ t('goToDashboard') }}
+          </button>
+        </div>
+      } @else {
+        <form [formGroup]="form" novalidate>
+          <div class="form-heading">
+            <p class="eyebrow">{{ t('step') }} {{ currentStep() }} {{ t('of') }} {{ steps.length }}</p>
+            @switch (currentStep()) {
+              @case (1) {
+                <h1>{{ t('familyTitle') }}</h1>
+                <p>{{ t('familySubtitle') }}</p>
+              }
+              @case (2) {
+                <h1>{{ t('photosTitle') }}</h1>
+                <p>{{ t('photosSubtitle') }}</p>
+              }
+              @case (3) {
+                <h1>{{ t('lifestyleTitle') }}</h1>
+                <p>{{ t('lifestyleSubtitle') }}</p>
+              }
+              @case (4) {
+                <h1>{{ t('horoscopeTitle') }}</h1>
+                <p>{{ t('horoscopeSubtitle') }}</p>
+              }
+              @case (5) {
+                <h1>{{ t('preferencesTitle') }}</h1>
+                <p>{{ t('preferencesSubtitle') }}</p>
+              }
+            }
+          </div>
+
+          @switch (currentStep()) {
+            @case (1) {
+              <div class="form-grid" formGroupName="family">
+                <label>
+                  <span>{{ t('familyType') }} <em>*</em></span>
+                  <select formControlName="familyType">
+                    <option value="" disabled>Select</option>
+                    <option value="nuclear">{{ t('nuclear') }}</option>
+                    <option value="joint">{{ t('joint') }}</option>
+                    <option value="other">{{ t('other') }}</option>
+                  </select>
+                </label>
+                <label>
+                  <span>{{ t('siblings') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="siblings" />
+                </label>
+                <label>
+                  <span>{{ t('fatherOccupation') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="fatherOccupation" />
+                </label>
+                <label>
+                  <span>{{ t('motherOccupation') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="motherOccupation" />
+                </label>
+                <label class="full-width">
+                  <span>{{ t('familyValues') }} <em>*</em></span>
+                  <textarea rows="4" formControlName="familyValues"></textarea>
+                </label>
+              </div>
+            }
+
+            @case (2) {
+              <div class="photo-section" formGroupName="photos">
+                <label class="photo-upload">
+                  <input type="file" accept="image/png,image/jpeg" multiple (change)="handlePhotos($event)" />
+                  <span class="upload-icon">＋</span>
+                  <strong>{{ t('uploadPhotos') }}</strong>
+                  <small>{{ t('photoHint') }}</small>
+                </label>
+
+                @if (photoError()) {
+                  <p class="error-banner" role="alert">{{ photoError() }}</p>
+                }
+
+                @if (photoPreviews().length) {
+                  <div class="photo-grid">
+                    @for (photo of photoPreviews(); track photo; let i = $index) {
+                      <div class="photo-preview">
+                        <img [src]="photo" [alt]="'Profile photograph ' + (i + 1)" />
+                        <button type="button" (click)="removePhoto(i)" [attr.aria-label]="'Remove photograph ' + (i + 1)">×</button>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            @case (3) {
+              <div class="form-grid" formGroupName="lifestyle">
+                <label>
+                  <span>{{ t('diet') }} <em>*</em></span>
+                  <select formControlName="diet">
+                    <option value="" disabled>Select</option>
+                    <option value="vegetarian">{{ t('vegetarian') }}</option>
+                    <option value="eggetarian">{{ t('eggetarian') }}</option>
+                    <option value="non-vegetarian">{{ t('nonVegetarian') }}</option>
+                  </select>
+                </label>
+                <label>
+                  <span>{{ t('drinking') }} <em>*</em></span>
+                  <select formControlName="drinking">
+                    <option value="" disabled>Select</option>
+                    <option value="does-not-drink">{{ t('doesNotDrink') }}</option>
+                    <option value="occasionally">{{ t('occasionally') }}</option>
+                    <option value="socially">{{ t('socially') }}</option>
+                  </select>
+                </label>
+                <label>
+                  <span>{{ t('smoking') }} <em>*</em></span>
+                  <select formControlName="smoking">
+                    <option value="" disabled>Select</option>
+                    <option value="does-not-smoke">{{ t('doesNotSmoke') }}</option>
+                    <option value="occasionally">{{ t('occasionallySmokes') }}</option>
+                  </select>
+                </label>
+                <label>
+                  <span>{{ t('languages') }} <em>*</em></span>
+                  <input type="text" formControlName="languages" />
+                </label>
+              </div>
+            }
+
+            @case (4) {
+              <div class="form-grid" formGroupName="horoscope">
+                <label>
+                  <span>{{ t('rashi') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="rashi" />
+                </label>
+                <label>
+                  <span>{{ t('nakshatra') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="nakshatra" />
+                </label>
+                <label>
+                  <span>{{ t('manglik') }} <small>{{ t('optional') }}</small></span>
+                  <select formControlName="manglik">
+                    <option value="">—</option>
+                    <option value="yes">{{ t('yes') }}</option>
+                    <option value="no">{{ t('no') }}</option>
+                  </select>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" formControlName="kundaliAvailable" />
+                  <span>{{ t('kundaliAvailable') }}</span>
+                </label>
+              </div>
+            }
+
+            @case (5) {
+              <div class="form-grid" formGroupName="preferences">
+                <label>
+                  <span>{{ t('ageRange') }} <em>*</em></span>
+                  <div class="range-input">
+                    <input type="number" min="18" max="70" formControlName="minAge" />
+                    <small>{{ t('to') }}</small>
+                    <input type="number" min="18" max="70" formControlName="maxAge" />
+                  </div>
+                </label>
+                <label>
+                  <span>{{ t('expectedEducation') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="expectedEducation" />
+                </label>
+                <label>
+                  <span>{{ t('expectedProfession') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="expectedProfession" />
+                </label>
+                <label>
+                  <span>{{ t('preferredLocations') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="preferredLocations" />
+                </label>
+                <label class="checkbox-label full-width">
+                  <input type="checkbox" formControlName="acceptDivorced" />
+                  <span>{{ t('acceptDivorced') }}</span>
+                </label>
+                <label class="full-width">
+                  <span>{{ t('partnerNotes') }} <small>{{ t('optional') }}</small></span>
+                  <textarea rows="4" formControlName="partnerNotes"></textarea>
+                </label>
+              </div>
+            }
+          }
+
+          <div class="form-actions">
+            @if (currentStep() > 1) {
+              <button type="button" class="secondary-button" (click)="previousStep()">{{ t('back') }}</button>
+            }
+            @if (currentStep() < steps.length) {
+              <button type="button" class="primary-button" (click)="nextStep()">{{ t('continue') }}</button>
+            } @else {
+              <button type="button" class="primary-button" [disabled]="submitting()" (click)="complete()">
+                {{ submitting() ? t('saving') : t('completeProfile') }}
+              </button>
+            }
+          </div>
+        </form>
+      }
+    </section>
+  </div>
+</main>

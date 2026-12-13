@@ -1,0 +1,182 @@
+<div class="dashboard-shell">
+  <aside class="sidebar" [class.open]="mobileMenuOpen()">
+    <a class="brand" routerLink="/" aria-label="Varmala home">
+      <span class="brand-mark">व</span>
+      <span>
+        <strong>वरमाला</strong>
+        <small>Varmala</small>
+      </span>
+    </a>
+
+    <nav aria-label="Member navigation">
+      <a class="active" routerLink="/member/dashboard">
+        <span aria-hidden="true">⌂</span>{{ t('dashboard') }}
+      </a>
+      <a routerLink="/member/search">
+        <span aria-hidden="true">⌕</span>{{ t('searchProfiles') }}
+      </a>
+      <a routerLink="/member/recommended-matches">
+        <span aria-hidden="true">✦</span>{{ t('recommendedMatches') }}
+      </a>
+      <a routerLink="/member/shortlisted">
+        <span aria-hidden="true">♡</span>{{ t('shortlisted') }}
+      </a>
+      <a routerLink="/member/interests/received">
+        <span aria-hidden="true">◇</span>{{ t('interests') }}
+      </a>
+      <a routerLink="/member/messaging">
+        <span aria-hidden="true">□</span>{{ t('messages') }}
+      </a>
+      <a routerLink="/member/membership">
+        <span aria-hidden="true">♢</span>{{ t('membership') }}
+      </a>
+      <a routerLink="/member/settings">
+        <span aria-hidden="true">⚙</span>{{ t('settings') }}
+      </a>
+    </nav>
+
+    <button type="button" class="logout-button" (click)="logout()">
+      <span aria-hidden="true">↪</span>{{ t('logout') }}
+    </button>
+  </aside>
+
+  <div class="dashboard-main">
+    <header class="topbar">
+      <button type="button" class="menu-button" (click)="toggleMobileMenu()" [attr.aria-expanded]="mobileMenuOpen()" aria-label="Toggle menu">
+        ☰
+      </button>
+
+      <div class="welcome-heading">
+        <p>{{ t('today') }}, 12 December</p>
+        <h1>{{ t('welcome') }}</h1>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="language-switch" aria-label="Language">
+          <button type="button" [class.active]="language() === 'en'" (click)="setLanguage('en')">EN</button>
+          <button type="button" [class.active]="language() === 'mr'" (click)="setLanguage('mr')">मराठी</button>
+        </div>
+        <a class="notification-button" routerLink="/member/notifications" [attr.aria-label]="t('notifications')">
+          <span aria-hidden="true">♢</span>
+          <b>3</b>
+        </a>
+        <div class="member-avatar" aria-hidden="true">P</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="completion-banner">
+        <div class="completion-copy">
+          <p class="eyebrow">{{ t('completeProfile') }}</p>
+          <h2>{{ t('profileStrength') }} — {{ profileStrength }}%</h2>
+          <p>{{ t('profileStrengthText') }}</p>
+        </div>
+        <div class="strength-ring" [style.--strength]="profileStrength + '%'">
+          <span>{{ profileStrength }}%</span>
+        </div>
+        <a routerLink="/member/settings">{{ t('completeNow') }} →</a>
+      </section>
+
+      <section class="stats-grid" aria-label="Dashboard summary">
+        <article>
+          <span class="stat-icon">✦</span>
+          <div><strong>12</strong><p>{{ t('newMatches') }}</p></div>
+          <small>+3 {{ t('today') }}</small>
+        </article>
+        <article>
+          <span class="stat-icon">◇</span>
+          <div><strong>5</strong><p>{{ t('interestsReceived') }}</p></div>
+          <small>2 {{ t('hoursAgo') }}</small>
+        </article>
+        <article>
+          <span class="stat-icon">◉</span>
+          <div><strong>48</strong><p>{{ t('profileViews') }}</p></div>
+          <small>+8 {{ t('daysAgo') }}</small>
+        </article>
+      </section>
+
+      <section class="content-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">{{ t('recommendedForYou') }}</p>
+            <h2>{{ t('recommendedForYou') }}</h2>
+            <p>{{ t('recommendedText') }}</p>
+          </div>
+          <a routerLink="/member/recommended-matches">{{ t('viewAll') }} →</a>
+        </div>
+
+        <div class="match-grid">
+          @for (match of matches; track match.id) {
+            <article class="match-card">
+              <div class="match-image">
+                <img [src]="match.image" [alt]="match.name" />
+                <span class="verified-badge">✓ {{ t('verified') }}</span>
+                <span class="compatibility">{{ match.compatibility }}%</span>
+              </div>
+              <div class="match-details">
+                <h3>{{ match.name }} <span>{{ match.age }}</span></h3>
+                <p>{{ match.location }}</p>
+                <p>{{ match.profession }}</p>
+                <div class="match-actions">
+                  <a [routerLink]="['/member/profiles', match.id]">{{ t('viewProfile') }}</a>
+                  <button type="button">{{ t('shortlist') }}</button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+
+      <div class="lower-grid">
+        <section class="quick-actions">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">{{ t('quickActions') }}</p>
+              <h2>{{ t('quickActions') }}</h2>
+            </div>
+          </div>
+          <div class="action-grid">
+            <a routerLink="/member/search">
+              <span>⌕</span>
+              <div><strong>{{ t('searchMatches') }}</strong><p>{{ t('searchMatchesText') }}</p></div>
+              <b>→</b>
+            </a>
+            <a routerLink="/member/settings">
+              <span>✎</span>
+              <div><strong>{{ t('updateProfile') }}</strong><p>{{ t('updateProfileText') }}</p></div>
+              <b>→</b>
+            </a>
+            <a routerLink="/member/membership">
+              <span>♢</span>
+              <div><strong>{{ t('upgradePlan') }}</strong><p>{{ t('upgradePlanText') }}</p></div>
+              <b>→</b>
+            </a>
+          </div>
+        </section>
+
+        <section class="activity-card">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">{{ t('activity') }}</p>
+              <h2>{{ t('activity') }}</h2>
+            </div>
+          </div>
+          <ul>
+            <li>
+              <span>◇</span>
+              <div><strong>{{ t('newInterest') }}</strong><p>Rahul · 2 {{ t('hoursAgo') }}</p></div>
+            </li>
+            <li>
+              <span>◉</span>
+              <div><strong>{{ t('profileViewed') }}</strong><p>3 {{ t('hoursAgo') }}</p></div>
+            </li>
+            <li>
+              <span>✦</span>
+              <div><strong>{{ t('matchSuggestion') }}</strong><p>1 {{ t('daysAgo') }}</p></div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>

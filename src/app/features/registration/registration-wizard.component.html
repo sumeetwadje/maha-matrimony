@@ -1,0 +1,306 @@
+<main class="registration-shell" [attr.dir]="language() === 'mr' ? 'ltr' : 'ltr'">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Varmala home">
+      <span class="brand-mark">व</span>
+      <span>
+        <strong>वरमाला</strong>
+        <small>{{ t('brandTagline') }}</small>
+      </span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="language-switch" aria-label="Language">
+        <button type="button" [class.active]="language() === 'en'" (click)="setLanguage('en')">EN</button>
+        <button type="button" [class.active]="language() === 'mr'" (click)="setLanguage('mr')">मराठी</button>
+      </div>
+      <span class="secure-label"><span aria-hidden="true">◆</span> {{ t('secureRegistration') }}</span>
+    </div>
+  </header>
+
+  <div class="registration-layout">
+    <aside class="progress-panel">
+      <div class="progress-heading">
+        <p>{{ t('step') }} {{ currentStep() }} {{ t('of') }} {{ steps.length }}</p>
+        <div class="progress-track" aria-hidden="true">
+          <span [style.width.%]="progress()"></span>
+        </div>
+      </div>
+
+      <ol class="step-list">
+        @for (stepName of steps; track stepName; let i = $index) {
+          <li
+            [class.active]="currentStep() === i + 1"
+            [class.complete]="isStepComplete(i + 1)"
+          >
+            <button
+              type="button"
+              [disabled]="!canNavigateTo(i + 1)"
+              (click)="goToStep(i + 1)"
+            >
+              <span class="step-number">{{ isStepComplete(i + 1) ? '✓' : i + 1 }}</span>
+              <span>{{ t(stepName) }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+
+      <div class="save-note">
+        <span aria-hidden="true">✓</span>
+        <div>
+          <strong>{{ t('savedAutomatically') }}</strong>
+          <small>
+            @switch (saveStatus()) {
+              @case ('saving') { {{ t('saving') }} }
+              @case ('saved') { {{ t('saved') }} }
+              @case ('failed') { {{ t('saveFailed') }} }
+              @default { {{ t('privacyNote') }} }
+            }
+          </small>
+        </div>
+      </div>
+    </aside>
+
+    <section class="form-panel">
+      @if (registrationId()) {
+        <div class="success-card">
+          <span class="success-icon" aria-hidden="true">✓</span>
+          <p class="eyebrow">{{ t('secureRegistration') }}</p>
+          <h1>{{ t('successTitle') }}</h1>
+          <p>{{ t('successSubtitle') }}</p>
+          <div class="registration-id">
+            <span>{{ t('registrationId') }}</span>
+            <strong>{{ registrationId() }}</strong>
+          </div>
+          <a class="primary-button" routerLink="/onboarding">{{ t('goToDashboard') }}</a>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="form-heading">
+            <p class="eyebrow">{{ t('step') }} {{ currentStep() }} {{ t('of') }} {{ steps.length }}</p>
+            @switch (currentStep()) {
+              @case (1) {
+                <h1>{{ t('accountTitle') }}</h1>
+                <p>{{ t('accountSubtitle') }}</p>
+              }
+              @case (2) {
+                <h1>{{ t('profileTypeTitle') }}</h1>
+                <p>{{ t('profileTypeSubtitle') }}</p>
+              }
+              @case (3) {
+                <h1>{{ t('basicTitle') }}</h1>
+                <p>{{ t('basicSubtitle') }}</p>
+              }
+              @case (4) {
+                <h1>{{ t('communityTitle') }}</h1>
+                <p>{{ t('communitySubtitle') }}</p>
+              }
+              @case (5) {
+                <h1>{{ t('locationTitle') }}</h1>
+                <p>{{ t('locationSubtitle') }}</p>
+              }
+              @case (6) {
+                <h1>{{ t('careerTitle') }}</h1>
+                <p>{{ t('careerSubtitle') }}</p>
+              }
+            }
+          </div>
+
+          @switch (currentStep()) {
+            @case (1) {
+              <div class="form-section" formGroupName="account">
+                <label>
+                  <span>{{ t('mobileNumber') }} <em>*</em></span>
+                  <div class="input-with-action">
+                    <span class="country-code">+91</span>
+                    <input
+                      type="tel"
+                      maxlength="10"
+                      inputmode="numeric"
+                      autocomplete="tel"
+                      formControlName="mobileNumber"
+                      [placeholder]="t('mobileHint')"
+                    />
+                    <button type="button" [disabled]="otpBusy()" (click)="sendOtp()">
+                      {{ otpSent() ? 'Resend OTP' : t('sendOtp') }}
+                    </button>
+                  </div>
+                  @if (form.controls.account.controls.mobileNumber.touched && form.controls.account.controls.mobileNumber.invalid) {
+                    <small class="error">{{ t('invalidMobile') }}</small>
+                  }
+                </label>
+
+                @if (otpSent()) {
+                  <label>
+                    <span>{{ t('otp') }} <em>*</em></span>
+                    <div class="otp-row">
+                      <input
+                        type="text"
+                        maxlength="6"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        formControlName="otp"
+                        [placeholder]="t('otpHint')"
+                      />
+                      <button type="button" [disabled]="otpBusy() || otpVerified()" (click)="verifyOtp()">
+                        {{ otpVerified() ? t('verified') : t('verifyOtp') }}
+                      </button>
+                    </div>
+                    <small class="hint">{{ t('demoOtp') }}</small>
+                  </label>
+                }
+
+                @if (otpError()) {
+                  <p class="error-banner">{{ otpError() }}</p>
+                }
+
+                <label>
+                  <span>{{ t('email') }} <small>{{ t('optional') }}</small></span>
+                  <input type="email" autocomplete="email" formControlName="email" />
+                </label>
+              </div>
+            }
+            @case (2) {
+              <div class="choice-grid">
+                @for (type of profileTypes; track type) {
+                  <label class="choice-card" [class.selected]="form.controls.profileType.value === type">
+                    <input type="radio" [value]="type" formControlName="profileType" />
+                    <span class="choice-icon" aria-hidden="true">
+                      @switch (type) {
+                        @case ('self') { ◉ }
+                        @case ('parent') { ♡ }
+                        @case ('guardian') { ◇ }
+                        @default { ◎ }
+                      }
+                    </span>
+                    <strong>{{ t(type) }}</strong>
+                  </label>
+                }
+              </div>
+            }
+            @case (3) {
+              <div class="form-grid" formGroupName="basic">
+                <label class="full-width">
+                  <span>{{ t('fullName') }} <em>*</em></span>
+                  <input type="text" autocomplete="name" formControlName="name" />
+                </label>
+                <label>
+                  <span>{{ t('gender') }} <em>*</em></span>
+                  <select formControlName="gender">
+                    <option value="" disabled>Select</option>
+                    <option value="female">{{ t('female') }}</option>
+                    <option value="male">{{ t('male') }}</option>
+                    <option value="other">{{ t('other') }}</option>
+                  </select>
+                </label>
+                <label>
+                  <span>{{ t('dateOfBirth') }} <em>*</em></span>
+                  <input type="date" formControlName="dateOfBirth" />
+                </label>
+                <label>
+                  <span>{{ t('height') }} <small>{{ t('optional') }}</small></span>
+                  <input type="number" min="120" max="230" formControlName="heightCm" />
+                </label>
+                <label>
+                  <span>{{ t('maritalStatus') }} <em>*</em></span>
+                  <select formControlName="maritalStatus">
+                    <option value="" disabled>Select</option>
+                    <option value="never-married">{{ t('neverMarried') }}</option>
+                    <option value="divorced">{{ t('divorced') }}</option>
+                    <option value="widowed">{{ t('widowed') }}</option>
+                  </select>
+                </label>
+              </div>
+            }
+            @case (4) {
+              <div class="form-grid" formGroupName="community">
+                <label>
+                  <span>{{ t('communityField') }} <em>*</em></span>
+                  <select formControlName="communityId">
+                    @for (community of communities; track community.id) {
+                      <option [value]="community.id">
+                        {{ language() === 'mr' ? community.nameMarathi : community.name }}
+                      </option>
+                    }
+                  </select>
+                </label>
+                <label>
+                  <span>{{ t('subCommunity') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="subCommunityId" />
+                </label>
+                <label>
+                  <span>{{ t('surname') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="surname" />
+                </label>
+                <label>
+                  <span>{{ t('gotra') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="gotra" />
+                </label>
+                <label>
+                  <span>{{ t('kuldaivat') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="kuldaivat" />
+                </label>
+                <label>
+                  <span>{{ t('kuli96') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="kuli96" />
+                </label>
+              </div>
+            }
+            @case (5) {
+              <div class="form-grid" formGroupName="location">
+                <label>
+                  <span>{{ t('currentCity') }} <em>*</em></span>
+                  <input type="text" autocomplete="address-level2" formControlName="currentCity" />
+                </label>
+                <label>
+                  <span>{{ t('state') }} <em>*</em></span>
+                  <input type="text" autocomplete="address-level1" formControlName="state" />
+                </label>
+                <label>
+                  <span>{{ t('nativeVillage') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="nativeVillage" />
+                </label>
+                <label>
+                  <span>{{ t('district') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="district" />
+                </label>
+                <label class="full-width">
+                  <span>{{ t('taluka') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="taluka" />
+                </label>
+              </div>
+            }
+            @case (6) {
+              <div class="form-grid" formGroupName="career">
+                <label class="full-width">
+                  <span>{{ t('qualification') }} <em>*</em></span>
+                  <input type="text" formControlName="qualification" />
+                </label>
+                <label>
+                  <span>{{ t('occupation') }} <em>*</em></span>
+                  <input type="text" formControlName="occupation" />
+                </label>
+                <label>
+                  <span>{{ t('annualIncome') }} <small>{{ t('optional') }}</small></span>
+                  <input type="text" formControlName="annualIncome" />
+                </label>
+              </div>
+            }
+          }
+
+          <div class="form-actions">
+            @if (currentStep() > 1) {
+              <button type="button" class="secondary-button" (click)="previousStep()">{{ t('back') }}</button>
+            }
+            @if (currentStep() < steps.length) {
+              <button type="button" class="primary-button" (click)="nextStep()">{{ t('continue') }}</button>
+            } @else {
+              <button type="submit" class="primary-button" [disabled]="submitting()">
+                {{ submitting() ? t('saving') : t('createProfile') }}
+              </button>
+            }
+          </div>
+        </form>
+      }
+    </section>
+  </div>
+</main>

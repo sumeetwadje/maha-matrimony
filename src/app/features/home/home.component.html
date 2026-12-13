@@ -1,0 +1,212 @@
+<div class="home-page">
+  <header class="site-header">
+    <a class="brand" routerLink="/" aria-label="Varmala home">
+      <span class="brand-mark">व</span>
+      <span>
+        <strong>वरमाला</strong>
+        <small>Varmala</small>
+      </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a routerLink="/" fragment="home">{{ t('home') }}</a>
+      <a routerLink="/find-bride">{{ t('findBride') }}</a>
+      <a routerLink="/find-groom">{{ t('findGroom') }}</a>
+      <a routerLink="/about">{{ t('about') }}</a>
+      <a routerLink="/how-it-works">{{ t('howItWorks') }}</a>
+      <details class="header-more">
+        <summary>More</summary>
+        <div>
+          <a routerLink="/community">Community</a>
+          <a routerLink="/success-stories">Success Stories</a>
+          <a routerLink="/membership">Membership</a>
+          <a routerLink="/contact">Contact</a>
+          <a routerLink="/faq">FAQ</a>
+        </div>
+      </details>
+    </nav>
+
+    <div class="header-actions">
+      <div class="language-switch" aria-label="Language">
+        <button type="button" [class.active]="language() === 'en'" (click)="setLanguage('en')">EN</button>
+        <button type="button" [class.active]="language() === 'mr'" (click)="setLanguage('mr')">मराठी</button>
+      </div>
+      <a class="login-link" routerLink="/auth/login">{{ t('login') }}</a>
+      <a class="register-link" routerLink="/register">{{ t('register') }}</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">{{ t('heroEyebrow') }}</p>
+        <h1>{{ t('heroTitle') }}</h1>
+        <p class="hero-text">{{ t('heroText') }}</p>
+
+        <div class="trust-row">
+          <span><b>✓</b> {{ t('trustedProfiles') }}</span>
+          <span><b>◆</b> {{ t('privateSecure') }}</span>
+        </div>
+      </div>
+
+      <div class="hero-image" aria-hidden="true">
+        <img
+          src="https://images.unsplash.com/photo-1583939411023-14783179e581?auto=format&fit=crop&w=1400&q=90"
+          alt=""
+        />
+        <span class="image-caption">
+          <small>परंपरेचा मान</small>
+          <strong>नात्यांचा सन्मान.</strong>
+        </span>
+      </div>
+
+      <form id="find" class="match-search" [formGroup]="searchForm" (ngSubmit)="submitSearch()">
+        <div class="search-field">
+          <label for="lookingFor">{{ t('lookingFor') }}</label>
+          <select id="lookingFor" formControlName="lookingFor">
+            <option value="bride">{{ t('bride') }}</option>
+            <option value="groom">{{ t('groom') }}</option>
+          </select>
+        </div>
+
+        <div class="search-field age-field">
+          <label>{{ t('ageRange') }}</label>
+          <div>
+            <input type="number" min="18" max="70" aria-label="Minimum age" formControlName="minAge" />
+            <span>{{ t('to') }}</span>
+            <input type="number" min="18" max="70" aria-label="Maximum age" formControlName="maxAge" />
+          </div>
+        </div>
+
+        <div class="search-field location-field">
+          <label for="location">{{ t('location') }}</label>
+          <input
+            id="location"
+            type="text"
+            formControlName="location"
+            [placeholder]="t('locationPlaceholder')"
+          />
+        </div>
+
+        <button type="submit">{{ t('searchMatches') }} <span aria-hidden="true">→</span></button>
+        @if (searchMessage()) {
+          <p class="search-message">{{ searchMessage() }}</p>
+        }
+      </form>
+    </section>
+
+    <section id="about" class="community-section">
+      <div class="section-heading">
+        <p class="eyebrow">{{ t('communityEyebrow') }}</p>
+        <h2>{{ t('communityTitle') }}</h2>
+        <p>{{ t('communityText') }}</p>
+      </div>
+
+      <div class="community-grid">
+        <article>
+          <span class="community-icon">म</span>
+          <h3>{{ t('maharashtra') }}</h3>
+          <p>{{ t('maharashtraText') }}</p>
+        </article>
+        <article>
+          <span class="community-icon">◇</span>
+          <h3>{{ t('acrossIndia') }}</h3>
+          <p>{{ t('acrossIndiaText') }}</p>
+        </article>
+        <article>
+          <span class="community-icon">◎</span>
+          <h3>{{ t('nri') }}</h3>
+          <p>{{ t('nriText') }}</p>
+        </article>
+        <article>
+          <span class="community-icon">♡</span>
+          <h3>{{ t('family') }}</h3>
+          <p>{{ t('familyText') }}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="featured-section">
+      <div class="section-heading horizontal">
+        <div>
+          <p class="eyebrow">{{ t('featuredEyebrow') }}</p>
+          <h2>{{ t('featuredTitle') }}</h2>
+        </div>
+        <p>{{ t('featuredText') }}</p>
+      </div>
+
+      <div class="profile-grid">
+        @for (profile of profiles; track profile.name) {
+          <article class="profile-card">
+            <div class="profile-image">
+              <img [src]="profile.image" [alt]="profile.name" />
+              <span class="verified-badge">✓ {{ t('verified') }}</span>
+            </div>
+            <div class="profile-details">
+              <h3>{{ profile.name }} <span>{{ profile.age }}</span></h3>
+              <p>{{ profile.location }}</p>
+              <p>{{ profile.profession }}</p>
+              <a routerLink="/register">{{ t('viewProfile') }} <span aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="why-section">
+      <div class="why-copy">
+        <p class="eyebrow">{{ t('whyEyebrow') }}</p>
+        <h2>{{ t('whyTitle') }}</h2>
+        <p>{{ t('whyText') }}</p>
+      </div>
+
+      <div class="why-list">
+        <article>
+          <span>01</span>
+          <div>
+            <h3>{{ t('verification') }}</h3>
+            <p>{{ t('verificationText') }}</p>
+          </div>
+        </article>
+        <article>
+          <span>02</span>
+          <div>
+            <h3>{{ t('privacy') }}</h3>
+            <p>{{ t('privacyText') }}</p>
+          </div>
+        </article>
+        <article>
+          <span>03</span>
+          <div>
+            <h3>{{ t('familyFriendly') }}</h3>
+            <p>{{ t('familyFriendlyText') }}</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div>
+        <p class="eyebrow">{{ t('ctaEyebrow') }}</p>
+        <h2>{{ t('ctaTitle') }}</h2>
+        <p>{{ t('ctaText') }}</p>
+      </div>
+      <a routerLink="/register">{{ t('createProfile') }} <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-brand">
+      <a class="brand" routerLink="/" aria-label="Varmala home">
+        <span class="brand-mark">व</span>
+        <span><strong>वरमाला</strong><small>Varmala</small></span>
+      </a>
+      <p>{{ t('footerText') }}</p>
+    </div>
+    <div class="footer-links">
+      <a href="#privacy">{{ t('privacyPolicy') }}</a>
+      <a href="#terms">{{ t('terms') }}</a>
+    </div>
+    <p class="copyright">{{ t('copyright') }}</p>
+  </footer>
+</div>

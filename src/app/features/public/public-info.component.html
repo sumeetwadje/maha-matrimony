@@ -1,0 +1,233 @@
+<div class="public-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Varmala home">
+      <span class="brand-mark">व</span>
+      <span><strong>वरमाला</strong><small>Varmala</small></span>
+    </a>
+
+    <nav aria-label="Main navigation">
+      <a routerLink="/">Home</a>
+      <a routerLink="/find-bride">Find Bride</a>
+      <a routerLink="/find-groom">Find Groom</a>
+      <a routerLink="/about">About Us</a>
+      <a routerLink="/how-it-works">
+        @if (language() === 'en') {
+          How It Works
+        } @else {
+          हे कसे कार्य करते
+        }
+      </a>
+      <details class="header-more">
+        <summary>More</summary>
+        <div>
+          <a routerLink="/community">Community</a>
+          <a routerLink="/success-stories">Success Stories</a>
+          <a routerLink="/membership">Membership</a>
+          <a routerLink="/contact">Contact</a>
+          <a routerLink="/faq">FAQ</a>
+        </div>
+      </details>
+    </nav>
+
+    <div class="header-actions">
+      <div class="language-switch" aria-label="Language">
+        <button type="button" [class.active]="language() === 'en'" (click)="setLanguage('en')">EN</button>
+        <button type="button" [class.active]="language() === 'mr'" (click)="setLanguage('mr')">मराठी</button>
+      </div>
+      <a class="login-link" routerLink="/auth/login">Login</a>
+      <a class="register-link" routerLink="/register">Register</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div>
+        <p class="eyebrow">{{ copy.eyebrow }}</p>
+        <h1>{{ copy.title }}</h1>
+        <p>{{ copy.subtitle }}</p>
+      </div>
+      <div class="hero-mark" aria-hidden="true">व</div>
+    </section>
+
+    @switch (page()) {
+      @case ('how-it-works') {
+        <section class="content-section">
+          <div class="section-heading">
+            <p class="eyebrow">Four simple steps</p>
+            <h2>Your journey, at your pace.</h2>
+          </div>
+          <div class="steps-grid">
+            <article>
+              <span>01</span>
+              <h3>Create your profile</h3>
+              <p>Register with mobile OTP and complete the six-step profile wizard.</p>
+            </article>
+            <article>
+              <span>02</span>
+              <h3>Complete your details</h3>
+              <p>Add education, career, family, lifestyle and optional horoscope details.</p>
+            </article>
+            <article>
+              <span>03</span>
+              <h3>Discover matches</h3>
+              <p>Use filters and preferences to explore relevant, verified profiles.</p>
+            </article>
+            <article>
+              <span>04</span>
+              <h3>Connect respectfully</h3>
+              <p>Express interest, shortlist profiles and communicate with privacy.</p>
+            </article>
+          </div>
+        </section>
+      }
+
+      @case ('community') {
+        <section class="content-section">
+          <div class="section-heading">
+            <p class="eyebrow">Community coverage</p>
+            <h2>One community, many paths to connection.</h2>
+          </div>
+          <div class="community-grid">
+            <article><span>म</span><h3>Maharashtra</h3><p>Connections across districts, cities and native villages.</p></article>
+            <article><span>◇</span><h3>Across India</h3><p>Maratha families from communities throughout India.</p></article>
+            <article><span>◎</span><h3>NRI community</h3><p>A thoughtful experience for Maratha families living abroad.</p></article>
+            <article><span>♡</span><h3>Family connections</h3><p>Support for profiles managed by parents and family members.</p></article>
+          </div>
+          <div class="community-note">
+            <p class="eyebrow">Flexible by design</p>
+            <h2>Community details remain personal and configurable.</h2>
+            <p>Sub-community, 96 Kuli, gotra and kuldaivat fields are optional and never assumed for every family.</p>
+          </div>
+        </section>
+      }
+
+      @case ('success-stories') {
+        <section class="content-section">
+          <div class="section-heading">
+            <p class="eyebrow">Community journeys</p>
+            <h2>Every story begins with a conversation.</h2>
+          </div>
+          <div class="story-grid">
+            <article>
+              <div class="story-image">
+                <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=85" alt="Wedding celebration" />
+              </div>
+              <div><p class="eyebrow">Pune · 2025</p><h3>A thoughtful match, a shared journey.</h3><p>“We connected through shared values, family conversations and a genuine sense of comfort.”</p></div>
+            </article>
+            <article>
+              <div class="story-image">
+                <img src="https://images.unsplash.com/photo-1583939411023-14783179e581?auto=format&fit=crop&w=900&q=85" alt="Wedding ceremony" />
+              </div>
+              <div><p class="eyebrow">Mumbai · 2025</p><h3>From profile to a meaningful beginning.</h3><p>“The process felt respectful, private and easy for both families to understand.”</p></div>
+            </article>
+            <article>
+              <div class="story-image">
+                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=85" alt="Wedding couple" />
+              </div>
+              <div><p class="eyebrow">Nagpur · 2026</p><h3>Tradition and modern choices together.</h3><p>“We appreciated the balance between modern discovery and family-oriented matchmaking.”</p></div>
+            </article>
+          </div>
+        </section>
+      }
+
+      @case ('membership') {
+        <section class="content-section">
+          <div class="section-heading">
+            <p class="eyebrow">Simple membership</p>
+            <h2>Start free. Upgrade when you need more.</h2>
+          </div>
+          <div class="plans-grid">
+            <article>
+              <p class="plan-name">Free</p>
+              <h3>₹0 <small>/ forever</small></h3>
+              <p>Basic discovery for getting started.</p>
+              <ul><li>Registration and profile creation</li><li>Basic profile discovery</li><li>Limited interests</li></ul>
+              <a routerLink="/register">Create profile</a>
+            </article>
+            <article class="featured-plan">
+              <span class="popular">Most popular</span>
+              <p class="plan-name">Gold</p>
+              <h3>₹999 <small>/ month</small></h3>
+              <p>Enhanced discovery and interest tools.</p>
+              <ul><li>Advanced profile filters</li><li>More interests and shortlists</li><li>Profile visibility controls</li></ul>
+              <a routerLink="/register">Choose Gold</a>
+            </article>
+            <article>
+              <p class="plan-name">Premium</p>
+              <h3>₹1,999 <small>/ month</small></h3>
+              <p>Enhanced communication and matchmaking.</p>
+              <ul><li>All Gold features</li><li>Priority communication</li><li>Enhanced matchmaking support</li></ul>
+              <a routerLink="/register">Choose Premium</a>
+            </article>
+          </div>
+          <p class="plan-note">Plans and prices shown here are illustrative and will be configurable in the admin panel.</p>
+        </section>
+      }
+
+      @case ('contact') {
+        <section class="content-section contact-layout">
+          <div class="contact-info">
+            <p class="eyebrow">Talk to Varmala</p>
+            <h2>Questions are welcome.</h2>
+            <p>Our support team can help with registration, profile access, privacy and membership questions.</p>
+            <div class="contact-items">
+              <div><span>☎</span><p><strong>Phone</strong><small>+91 90000 00000</small></p></div>
+              <div><span>✉</span><p><strong>Email</strong><small>hello&#64;varmala.example</small></p></div>
+              <div><span>◉</span><p><strong>Hours</strong><small>Monday–Saturday, 9 AM–6 PM</small></p></div>
+            </div>
+          </div>
+
+          <form [formGroup]="contactForm" (ngSubmit)="submitContact()" novalidate>
+            @if (contactSent()) {
+              <p class="success-message" role="status">Thank you. Your message has been received.</p>
+            }
+            <label><span>Name</span><input type="text" formControlName="name" /></label>
+            <label><span>Mobile number</span><input type="tel" maxlength="10" formControlName="mobileNumber" /></label>
+            <label><span>Email</span><input type="email" formControlName="email" /></label>
+            <label><span>How can we help?</span><textarea rows="5" formControlName="message"></textarea></label>
+            <button type="submit">Send message</button>
+          </form>
+        </section>
+      }
+
+      @case ('faq') {
+        <section class="content-section faq-layout">
+          <div class="faq-intro">
+            <p class="eyebrow">Need more help?</p>
+            <h2>Clear answers, no confusion.</h2>
+            <p>Still have a question? Contact our support team and we will be happy to help.</p>
+            <a routerLink="/contact">Contact us →</a>
+          </div>
+          <div class="faq-list">
+            @for (faq of faqs; track faq.question; let i = $index) {
+              <article [class.open]="openFaq() === i">
+                <button type="button" (click)="toggleFaq(i)">
+                  <span>{{ faq.question }}</span><b>{{ openFaq() === i ? '−' : '+' }}</b>
+                </button>
+                @if (openFaq() === i) {
+                  <p>{{ faq.answer }}</p>
+                }
+              </article>
+            }
+          </div>
+        </section>
+      }
+    }
+
+    <section class="cta-section">
+      <div>
+        <p class="eyebrow">Begin with Varmala</p>
+        <h2>A meaningful connection starts with a profile.</h2>
+      </div>
+      <a routerLink="/register">Create your profile →</a>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" routerLink="/" aria-label="Varmala home">
+      <span class="brand-mark">व</span>
+      <span><strong>वरमाला</strong><small>Varmala</small></span>
+    </a>
+    <p>© 2026 Varmala. All rights reserved.</p>
+  </footer>
+</div>
