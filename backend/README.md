@@ -8,11 +8,19 @@ Node.js, Express, TypeScript, PostgreSQL and Prisma API for Varmala.
 Copy-Item .env.example .env
 npm install
 npm run prisma:generate
-npm run prisma:push
+npm run prisma:deploy
+npm run prisma:seed
 npm run dev
 ```
 
 The API runs at `http://localhost:4000/api/v1`.
+
+The seed creates:
+
+- Admin: mobile `9999999999`, password `123456`
+- Demo member: mobile `9876543210`, password `123456`
+
+Change the seeded credentials in `.env` before using the backend outside local development.
 
 ## Docker development
 
@@ -28,4 +36,4 @@ The backend is available at `http://localhost:4000/api/v1`, and PostgreSQL is av
 - `GET /api/v1/health/ready`
 - `POST /api/v1/auth/otp/send` - requires OTP provider configuration
 - `POST /api/v1/auth/otp/verify` - requires OTP provider configuration
-- `POST /api/v1/auth/login` - requires authentication implementation
+- `POST /api/v1/auth/login` - password login for seeded member/admin accounts

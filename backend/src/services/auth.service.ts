@@ -1,0 +1,46 @@
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+
+import { env } from '../config/env.js';
+import { prisma } from '../lib/prisma.js';
+
+export interface LoginInput {
+  mobileNumber: string;
+  password: string;
+  accountType: 'member' | 'admin';
+}
+
+export interface LoginResult {
+  accessToken: string;
+  memberId: string;
+  role: 'member' | 'admin';
+}
+
+export async function login(input: LoginInput): Promise<LoginResult | null> {
+  const expectedRole = input.accountType === 'admin' ? 'ADMIN' : 'MEMBER';
+  const user = await prisma.user.findUnique({
+    where: { mobileNumber: input.mobileNumber },
+  });
+
+  if (
+    !user ||
+    user.role !== expectedRole ||
+    !user.passwordHash ||
+    !(await bcrypt.compare(input.password, user.passwordHash))
+  ) {
+    return null;
+  }
+
+  const role = user.role === 'ADMIN' ? 'admin' : 'member';
+  const accessToken = jwt.sign(
+    { sub: user.id, role },
+    env.JWT_SECRET,
+    { expiresIn: '7d' },
+  );
+
+  return {
+    accessToken,
+    memberId: user.id,
+    role,
+  };
+}

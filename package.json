@@ -12,6 +12,9 @@
     "backend:build": "npm --prefix backend run build",
     "backend:prisma:generate": "npm --prefix backend run prisma:generate",
     "backend:prisma:push": "npm --prefix backend run prisma:push",
+    "backend:prisma:deploy": "npm --prefix backend run prisma:deploy",
+    "backend:prisma:seed": "npm --prefix backend run prisma:seed",
+    "backend:setup": "npm run backend:install && npm run backend:prisma:generate && npm run backend:prisma:deploy && npm run backend:prisma:seed",
     "serve:ssr:maharashtra-matrimony": "node dist/maharashtra-matrimony/server/server.mjs"
   },
   "private": true,

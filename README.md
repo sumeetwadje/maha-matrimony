@@ -23,6 +23,33 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
 
+## Backend and database
+
+The backend uses Express, Prisma and PostgreSQL.
+
+For Docker-based setup:
+
+```powershell
+docker compose -f backend/docker-compose.yml up --build
+```
+
+The backend will run migrations, seed the admin/member accounts and listen at `http://localhost:4000/api/v1`.
+
+For local backend setup:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+npm run backend:setup
+npm run backend:dev
+```
+
+The seed creates:
+
+- Admin: mobile `9999999999`, password `123456`
+- Demo member: mobile `9876543210`, password `123456`
+
+Change these credentials before deploying.
+
 ## Running unit tests
 
 Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).

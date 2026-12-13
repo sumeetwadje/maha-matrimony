@@ -1,5 +1,9 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+
+import { API_BASE_URL } from '../config/api.config';
 
 export interface LoginRequest {
   mobileNumber: string;
@@ -23,29 +27,22 @@ export interface LoginApiContract {
 @Injectable({ providedIn: 'root' })
 export class LoginService implements LoginApiContract {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly http = inject(HttpClient);
 
   async login(request: LoginRequest): Promise<LoginResponse> {
-    await this.delay(550);
-
-    const isAdmin =
-      request.accountType === 'admin' &&
-      request.mobileNumber === '9999999999' &&
-      request.password === '123456';
-    const isMember =
-      request.accountType === 'member' &&
-      ((request.password === '123456' &&
-        request.password !== undefined) ||
-        (request.otp === '123456' && request.otp !== undefined));
-
-    if (!isAdmin && !isMember) {
-      throw new Error('INVALID_CREDENTIALS');
-    }
-
-    const response = {
-      accessToken: 'demo-access-token',
-      memberId: isAdmin ? 'demo-admin' : 'demo-member',
-      role: isAdmin ? ('admin' as const) : ('member' as const),
-    };
+    const response =
+      request.otp !== undefined
+        ? await this.loginWithDemoOtp(request)
+        : await firstValueFrom(
+            this.http.post<LoginResponse>(
+              `${API_BASE_URL}/auth/login`,
+              {
+                mobileNumber: request.mobileNumber,
+                password: request.password,
+                accountType: request.accountType,
+              },
+            ),
+          );
 
     if (isPlatformBrowser(this.platformId)) {
       const storage = request.rememberMe ? localStorage : sessionStorage;
@@ -53,6 +50,24 @@ export class LoginService implements LoginApiContract {
     }
 
     return response;
+  }
+
+  private async loginWithDemoOtp(
+    request: LoginRequest,
+  ): Promise<LoginResponse> {
+    await this.delay(550);
+    if (
+      request.accountType !== 'member' ||
+      request.otp !== '123456'
+    ) {
+      throw new Error('INVALID_CREDENTIALS');
+    }
+
+    return {
+      accessToken: 'demo-access-token',
+      memberId: 'demo-member',
+      role: 'member',
+    };
   }
 
   async sendOtp(mobileNumber: string): Promise<{ expiresInSeconds: number }> {

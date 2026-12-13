@@ -223,6 +223,7 @@ export class HomeComponent {
 
   readonly language = this.languageService.language;
   readonly searchMessage = signal('');
+  readonly mobileMenuOpen = signal(false);
 
   readonly searchForm = this.fb.nonNullable.group({
     lookingFor: ['bride', Validators.required],
@@ -264,6 +265,14 @@ export class HomeComponent {
 
   setLanguage(language: AppLanguage): void {
     this.languageService.setLanguage(language);
+  }
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen.update((open) => !open);
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
   }
 
   submitSearch(): void {
