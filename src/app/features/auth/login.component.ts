@@ -15,6 +15,7 @@ import {
 
 type Language = 'en' | 'mr';
 type LoginMode = 'password' | 'otp';
+type AccountType = 'member' | 'admin';
 
 type TranslationKey =
   | 'brandTagline'
@@ -25,6 +26,8 @@ type TranslationKey =
   | 'loginSubtitle'
   | 'passwordLogin'
   | 'otpLogin'
+  | 'memberLogin'
+  | 'adminLogin'
   | 'mobileNumber'
   | 'mobileHint'
   | 'password'
@@ -44,6 +47,7 @@ type TranslationKey =
   | 'invalidCredentials'
   | 'demoPassword'
   | 'demoOtp'
+  | 'adminHint'
   | 'required';
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
@@ -57,6 +61,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
       'Continue discovering meaningful Maratha connections, safely and privately.',
     passwordLogin: 'Password',
     otpLogin: 'OTP',
+    memberLogin: 'Member',
+    adminLogin: 'Admin',
     mobileNumber: 'Mobile number',
     mobileHint: '10-digit mobile number',
     password: 'Password',
@@ -78,6 +84,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
       'The details are incorrect. For this demo, use password or OTP 123456.',
     demoPassword: 'Demo password: 123456',
     demoOtp: 'Demo OTP: 123456',
+    adminHint: 'Demo admin mobile: 9999999999',
     required: 'This field is required',
   },
   mr: {
@@ -90,6 +97,8 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
       'अर्थपूर्ण मराठा नाती सुरक्षित आणि खासगी पद्धतीने शोधत राहा.',
     passwordLogin: 'पासवर्ड',
     otpLogin: 'OTP',
+    memberLogin: 'सदस्य',
+    adminLogin: 'प्रशासक',
     mobileNumber: 'मोबाइल नंबर',
     mobileHint: '१० अंकी मोबाइल नंबर',
     password: 'पासवर्ड',
@@ -110,6 +119,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
       'तपशील चुकीचे आहेत. डेमोसाठी पासवर्ड किंवा OTP 123456 वापरा.',
     demoPassword: 'डेमो पासवर्ड: 123456',
     demoOtp: 'डेमो OTP: 123456',
+    adminHint: 'डेमो प्रशासक मोबाइल: 9999999999',
     required: 'ही माहिती आवश्यक आहे',
   },
 };
@@ -129,6 +139,7 @@ export class LoginComponent {
 
   readonly language = this.languageService.language;
   readonly loginMode = signal<LoginMode>('password');
+  readonly accountType = signal<AccountType>('member');
   readonly otpSent = signal(false);
   readonly passwordVisible = signal(false);
   readonly busy = signal(false);
@@ -152,6 +163,14 @@ export class LoginComponent {
   setMode(mode: LoginMode): void {
     this.loginMode.set(mode);
     this.errorMessage.set('');
+  }
+
+  setAccountType(accountType: AccountType): void {
+    this.accountType.set(accountType);
+    this.errorMessage.set('');
+    if (accountType === 'admin') {
+      this.loginMode.set('password');
+    }
   }
 
   togglePasswordVisibility(): void {
@@ -198,7 +217,7 @@ export class LoginComponent {
     this.busy.set(true);
     this.errorMessage.set('');
     try {
-      await this.loginService.login({
+      const response = await this.loginService.login({
         mobileNumber: mobileControl.value,
         password:
           this.loginMode() === 'password'
@@ -209,8 +228,13 @@ export class LoginComponent {
             ? this.form.controls.otp.value
             : undefined,
         rememberMe: this.form.controls.rememberMe.value,
+        accountType: this.accountType(),
       });
-      await this.router.navigate(['/member/dashboard']);
+      await this.router.navigate([
+        response.role === 'admin'
+          ? '/admin/dashboard'
+          : '/member/dashboard',
+      ]);
     } catch {
       this.errorMessage.set(this.t('invalidCredentials'));
     } finally {

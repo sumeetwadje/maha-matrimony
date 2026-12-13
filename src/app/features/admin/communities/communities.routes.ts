@@ -4,9 +4,13 @@ export const COMMUNITIES_ROUTES: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('../../../shared/components/route-placeholder/route-placeholder.component').then(
-        (module) => module.RoutePlaceholderComponent,
+      import('../admin-panel.component').then(
+        (module) => module.AdminPanelComponent,
       ),
-    data: { title: 'Community Management', section: 'Admin portal' },
+    data: {
+      title: 'Community Management',
+      description: 'Manage visible communities and their member counts.',
+      page: 'communities',
+    },
   },
 ];

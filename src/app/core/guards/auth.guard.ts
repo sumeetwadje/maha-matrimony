@@ -2,6 +2,10 @@ import { isPlatformBrowser } from '@angular/common';
 import { inject, PLATFORM_ID } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
+interface StoredAuth {
+  role?: 'member' | 'admin';
+}
+
 export const authGuard: CanActivateFn = () => {
   const platformId = inject(PLATFORM_ID);
   const router = inject(Router);
@@ -14,7 +18,16 @@ export const authGuard: CanActivateFn = () => {
     localStorage.getItem('varmala-auth') ??
     sessionStorage.getItem('varmala-auth');
 
-  return storedAuth
-    ? true
-    : router.createUrlTree(['/auth/login']);
+  if (!storedAuth) {
+    return router.createUrlTree(['/auth/login']);
+  }
+
+  try {
+    const auth = JSON.parse(storedAuth) as StoredAuth;
+    return auth.role === 'admin'
+      ? router.createUrlTree(['/admin/dashboard'])
+      : true;
+  } catch {
+    return router.createUrlTree(['/auth/login']);
+  }
 };

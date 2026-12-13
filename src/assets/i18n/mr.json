@@ -212,6 +212,8 @@
     "loginSubtitle": "अर्थपूर्ण मराठा नाती सुरक्षित आणि खासगी पद्धतीने शोधत राहा.",
     "passwordLogin": "पासवर्ड",
     "otpLogin": "OTP",
+    "memberLogin": "सदस्य",
+    "adminLogin": "प्रशासक",
     "mobileNumber": "मोबाइल नंबर",
     "mobileHint": "१० अंकी मोबाइल नंबर",
     "password": "पासवर्ड",
@@ -231,6 +233,7 @@
     "invalidCredentials": "तपशील चुकीचे आहेत. डेमोसाठी पासवर्ड किंवा OTP 123456 वापरा.",
     "demoPassword": "डेमो पासवर्ड: 123456",
     "demoOtp": "डेमो OTP: 123456",
+    "adminHint": "डेमो प्रशासक मोबाइल: 9999999999",
     "required": "ही माहिती आवश्यक आहे"
   },
   "forgot": {

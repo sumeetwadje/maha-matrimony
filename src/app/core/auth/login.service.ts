@@ -6,11 +6,13 @@ export interface LoginRequest {
   password?: string;
   otp?: string;
   rememberMe: boolean;
+  accountType: 'member' | 'admin';
 }
 
 export interface LoginResponse {
   accessToken: string;
   memberId: string;
+  role: 'member' | 'admin';
 }
 
 export interface LoginApiContract {
@@ -25,17 +27,24 @@ export class LoginService implements LoginApiContract {
   async login(request: LoginRequest): Promise<LoginResponse> {
     await this.delay(550);
 
-    const validPassword =
-      request.password === '123456' && request.password !== undefined;
-    const validOtp = request.otp === '123456' && request.otp !== undefined;
+    const isAdmin =
+      request.accountType === 'admin' &&
+      request.mobileNumber === '9999999999' &&
+      request.password === '123456';
+    const isMember =
+      request.accountType === 'member' &&
+      ((request.password === '123456' &&
+        request.password !== undefined) ||
+        (request.otp === '123456' && request.otp !== undefined));
 
-    if (!validPassword && !validOtp) {
+    if (!isAdmin && !isMember) {
       throw new Error('INVALID_CREDENTIALS');
     }
 
     const response = {
       accessToken: 'demo-access-token',
-      memberId: 'demo-member',
+      memberId: isAdmin ? 'demo-admin' : 'demo-member',
+      role: isAdmin ? ('admin' as const) : ('member' as const),
     };
 
     if (isPlatformBrowser(this.platformId)) {

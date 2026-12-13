@@ -212,6 +212,8 @@
     "loginSubtitle": "Continue discovering meaningful Maratha connections, safely and privately.",
     "passwordLogin": "Password",
     "otpLogin": "OTP",
+    "memberLogin": "Member",
+    "adminLogin": "Admin",
     "mobileNumber": "Mobile number",
     "mobileHint": "10-digit mobile number",
     "password": "Password",
@@ -231,6 +233,7 @@
     "invalidCredentials": "The details are incorrect. For this demo, use password or OTP 123456.",
     "demoPassword": "Demo password: 123456",
     "demoOtp": "Demo OTP: 123456",
+    "adminHint": "Demo admin mobile: 9999999999",
     "required": "This field is required"
   },
   "forgot": {

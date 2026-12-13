@@ -4,9 +4,13 @@ export const PAYMENTS_ROUTES: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('../../../shared/components/route-placeholder/route-placeholder.component').then(
-        (module) => module.RoutePlaceholderComponent,
+      import('../admin-panel.component').then(
+        (module) => module.AdminPanelComponent,
       ),
-    data: { title: 'Payments', section: 'Admin portal' },
+    data: {
+      title: 'Payments',
+      description: 'Review membership payments, plans and refund statuses.',
+      page: 'payments',
+    },
   },
 ];

@@ -1,0 +1,319 @@
+<div class="admin-shell">
+  <aside class="sidebar" [class.open]="mobileMenuOpen()">
+    <a class="brand" routerLink="/" aria-label="Varmala home">
+      <span class="brand-mark">व</span>
+      <span><strong>वरमाला</strong><small>Varmala Admin</small></span>
+    </a>
+
+    <nav aria-label="Admin navigation">
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      ><span aria-hidden="true">⌂</span>Dashboard</a>
+      <a
+        routerLink="/admin/users"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      ><span aria-hidden="true">◎</span>User management</a>
+      <a
+        routerLink="/admin/verification"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      ><span aria-hidden="true">✓</span>Verification</a>
+      <a
+        routerLink="/admin/communities"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      ><span aria-hidden="true">◇</span>Communities</a>
+      <a
+        routerLink="/admin/payments"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      ><span aria-hidden="true">₹</span>Payments</a>
+      <a
+        routerLink="/admin/cms"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      ><span aria-hidden="true">✎</span>Content management</a>
+      <a
+        routerLink="/admin/reports"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      ><span aria-hidden="true">!</span>Reports & abuse</a>
+      <a
+        routerLink="/admin/audit-logs"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      ><span aria-hidden="true">≡</span>Audit logs</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a class="return-link" routerLink="/"><span aria-hidden="true">←</span>Return to website</a>
+      <button type="button" class="logout-button" (click)="logout()"><span aria-hidden="true">↪</span>Log out</button>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="topbar">
+      <button
+        type="button"
+        class="menu-button"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-label="Toggle admin menu"
+      >☰</button>
+      <div>
+        <p>Varmala administration</p>
+        <h1>{{ pageTitle }}</h1>
+      </div>
+      <div class="admin-avatar" aria-label="Administrator">A</div>
+    </header>
+
+    <main>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Admin portal</p>
+          <h2>{{ pageTitle }}</h2>
+          <p>{{ pageDescription }}</p>
+        </div>
+        @if (page !== 'dashboard') {
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              placeholder="Search records"
+              [value]="searchQuery()"
+              (input)="updateSearch($event)"
+            />
+          </label>
+        }
+      </div>
+
+      @switch (page) {
+        @case ('dashboard') {
+          <section class="stats-grid" aria-label="Platform summary">
+            <article><span>◎</span><div><strong>2,486</strong><p>Total members</p></div><small>+84 this month</small></article>
+            <article><span>✓</span><div><strong>18</strong><p>Pending verification</p></div><small>6 high priority</small></article>
+            <article><span>₹</span><div><strong>₹48,720</strong><p>Monthly revenue</p></div><small>+12% this month</small></article>
+            <article><span>!</span><div><strong>7</strong><p>Open reports</p></div><small>2 require action</small></article>
+          </section>
+
+          <section class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">Verification queue</p><h3>Profiles awaiting review</h3></div>
+                <a routerLink="/admin/verification">View all →</a>
+              </div>
+              <div class="queue-list">
+                @for (profile of verificationQueue().slice(0, 3); track profile.id) {
+                  <div>
+                    <span class="profile-avatar">{{ profile.name.charAt(0) }}</span>
+                    <div><strong>{{ profile.name }}</strong><p>{{ profile.profileType }} · Submitted {{ profile.submitted }}</p></div>
+                    <span class="status" [class.pending]="profile.status === 'Pending'">{{ profile.status }}</span>
+                  </div>
+                }
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">Quick actions</p><h3>Admin tasks</h3></div>
+              </div>
+              <div class="quick-actions">
+                <a routerLink="/admin/users"><span>◎</span><div><strong>Manage users</strong><p>Review accounts and access</p></div><b>→</b></a>
+                <a routerLink="/admin/verification"><span>✓</span><div><strong>Verify profiles</strong><p>Review identity submissions</p></div><b>→</b></a>
+                <a routerLink="/admin/cms"><span>✎</span><div><strong>Edit content</strong><p>Update public website pages</p></div><b>→</b></a>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel activity-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Recent activity</p><h3>Latest admin actions</h3></div>
+              <a routerLink="/admin/audit-logs">View audit logs →</a>
+            </div>
+            <div class="activity-list">
+              @for (entry of auditLogs().slice(0, 3); track entry.id) {
+                <div><span>✓</span><div><strong>{{ entry.action }}</strong><p>{{ entry.actor }} · {{ entry.target }}</p></div><time>{{ entry.date }}</time></div>
+              }
+            </div>
+          </section>
+        }
+
+        @case ('users') {
+          <section class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Member</th><th>Role</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead>
+                <tbody>
+                  @for (user of users(); track user.id) {
+                    @if (matchesSearch(user.name, user.email, user.role, user.status)) {
+                      <tr>
+                        <td><strong>{{ user.name }}</strong><span>{{ user.email }}</span></td>
+                        <td>{{ user.role }}</td>
+                        <td><span class="status" [class.pending]="user.status === 'Suspended'">{{ user.status }}</span></td>
+                        <td>{{ user.joined }}</td>
+                        <td><button type="button" (click)="toggleUserStatus(user.id)">{{ user.status === 'Active' ? 'Suspend' : 'Reactivate' }}</button></td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        @case ('verification') {
+          <section class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Profile</th><th>Type</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  @for (profile of verificationQueue(); track profile.id) {
+                    @if (matchesSearch(profile.name, profile.profileType, profile.status)) {
+                      <tr>
+                        <td><strong>{{ profile.name }}</strong></td>
+                        <td>{{ profile.profileType }}</td>
+                        <td>{{ profile.submitted }}</td>
+                        <td><span class="status" [class.pending]="profile.status === 'Pending'">{{ profile.status }}</span></td>
+                        <td class="action-buttons">
+                          @if (profile.status === 'Pending') {
+                            <button type="button" class="approve" (click)="setVerificationStatus(profile.id, 'Approved')">Approve</button>
+                            <button type="button" (click)="setVerificationStatus(profile.id, 'Rejected')">Reject</button>
+                          } @else {
+                            <span>Completed</span>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        @case ('communities') {
+          <section class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Community</th><th>Members</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  @for (community of communities(); track community.id) {
+                    @if (matchesSearch(community.name, community.status)) {
+                      <tr>
+                        <td><strong>{{ community.name }}</strong></td>
+                        <td>{{ community.members | number }}</td>
+                        <td><span class="status" [class.pending]="community.status === 'Hidden'">{{ community.status }}</span></td>
+                        <td><button type="button" (click)="toggleCommunityStatus(community.id)">{{ community.status === 'Active' ? 'Hide' : 'Show' }}</button></td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        @case ('payments') {
+          <section class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Payment ID</th><th>Member</th><th>Plan</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody>
+                  @for (payment of payments(); track payment.id) {
+                    @if (matchesSearch(payment.id, payment.member, payment.plan, payment.status)) {
+                      <tr>
+                        <td><strong>{{ payment.id }}</strong></td>
+                        <td>{{ payment.member }}</td>
+                        <td>{{ payment.plan }}</td>
+                        <td>{{ payment.amount }}</td>
+                        <td><span class="status" [class.pending]="payment.status === 'Refunded'">{{ payment.status }}</span></td>
+                        <td>{{ payment.date }}</td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        @case ('cms') {
+          <section class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Content</th><th>Section</th><th>Status</th><th>Updated</th><th>Action</th></tr></thead>
+                <tbody>
+                  @for (item of cmsItems(); track item.id) {
+                    @if (matchesSearch(item.title, item.section, item.status)) {
+                      <tr>
+                        <td><strong>{{ item.title }}</strong></td>
+                        <td>{{ item.section }}</td>
+                        <td><span class="status" [class.pending]="item.status === 'Draft'">{{ item.status }}</span></td>
+                        <td>{{ item.updated }}</td>
+                        <td><button type="button" (click)="toggleCmsStatus(item.id)">{{ item.status === 'Published' ? 'Unpublish' : 'Publish' }}</button></td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        @case ('reports') {
+          <section class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Reported profile</th><th>Reason</th><th>Reporter</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  @for (report of reports(); track report.id) {
+                    @if (matchesSearch(report.reportedProfile, report.reason, report.reporter, report.status)) {
+                      <tr>
+                        <td><strong>{{ report.reportedProfile }}</strong></td>
+                        <td>{{ report.reason }}</td>
+                        <td>{{ report.reporter }}</td>
+                        <td><span class="status" [class.pending]="report.status === 'Open'">{{ report.status }}</span></td>
+                        <td>
+                          @if (report.status === 'Open') {
+                            <button type="button" class="approve" (click)="resolveReport(report.id)">Resolve</button>
+                          } @else {
+                            <span>Completed</span>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+
+        @case ('audit-logs') {
+          <section class="panel table-panel">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Action</th><th>Actor</th><th>Target</th><th>Date & time</th></tr></thead>
+                <tbody>
+                  @for (entry of auditLogs(); track entry.id) {
+                    @if (matchesSearch(entry.action, entry.actor, entry.target)) {
+                      <tr>
+                        <td><strong>{{ entry.action }}</strong></td>
+                        <td>{{ entry.actor }}</td>
+                        <td>{{ entry.target }}</td>
+                        <td>{{ entry.date }}</td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      }
+    </main>
+  </div>
+</div>

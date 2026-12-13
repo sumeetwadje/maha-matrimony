@@ -4,7 +4,11 @@ import {
   FormBuilder,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  ActivatedRoute,
+  RouterLink,
+  RouterLinkActive,
+} from '@angular/router';
 
 import {
   MemberProfile,
@@ -21,7 +25,7 @@ interface SavedSearch {
 @Component({
   selector: 'app-search-results',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, RouterLinkActive],
   templateUrl: './search-results.component.html',
   styleUrl: './search-results.component.scss',
 })

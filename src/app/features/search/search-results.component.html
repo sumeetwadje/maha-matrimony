@@ -7,8 +7,16 @@
     @if (publicMode()) {
       <nav>
         <a routerLink="/">Home</a>
-        <a class="active" routerLink="/find-bride">Find Bride</a>
-        <a routerLink="/find-groom">Find Groom</a>
+        <a
+          routerLink="/find-bride"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >Find Bride</a>
+        <a
+          routerLink="/find-groom"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >Find Groom</a>
       </nav>
       <div class="public-actions">
         <a routerLink="/auth/login">Login</a>

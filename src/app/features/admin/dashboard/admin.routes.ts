@@ -9,10 +9,14 @@ export const ADMIN_ROUTES: Routes = [
   {
     path: 'dashboard',
     loadComponent: () =>
-      import('../../../shared/components/route-placeholder/route-placeholder.component').then(
-        (module) => module.RoutePlaceholderComponent,
+      import('../admin-panel.component').then(
+        (module) => module.AdminPanelComponent,
       ),
-    data: { title: 'Admin Dashboard', section: 'Admin portal' },
+    data: {
+      title: 'Admin Dashboard',
+      description: 'Monitor platform activity, verification requests and recent admin actions.',
+      page: 'dashboard',
+    },
   },
   {
     path: 'users',
@@ -52,17 +56,25 @@ export const ADMIN_ROUTES: Routes = [
   {
     path: 'reports',
     loadComponent: () =>
-      import('../../../shared/components/route-placeholder/route-placeholder.component').then(
-        (module) => module.RoutePlaceholderComponent,
+      import('../admin-panel.component').then(
+        (module) => module.AdminPanelComponent,
       ),
-    data: { title: 'Reports and Abuse', section: 'Admin portal' },
+    data: {
+      title: 'Reports and Abuse',
+      description: 'Review member reports and resolve abuse cases.',
+      page: 'reports',
+    },
   },
   {
     path: 'audit-logs',
     loadComponent: () =>
-      import('../../../shared/components/route-placeholder/route-placeholder.component').then(
-        (module) => module.RoutePlaceholderComponent,
+      import('../admin-panel.component').then(
+        (module) => module.AdminPanelComponent,
       ),
-    data: { title: 'Audit Logs', section: 'Admin portal' },
+    data: {
+      title: 'Audit Logs',
+      description: 'Track administrative actions across the platform.',
+      page: 'audit-logs',
+    },
   },
 ];

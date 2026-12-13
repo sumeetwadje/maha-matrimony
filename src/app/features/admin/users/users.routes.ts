@@ -4,9 +4,13 @@ export const USERS_ROUTES: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('../../../shared/components/route-placeholder/route-placeholder.component').then(
-        (module) => module.RoutePlaceholderComponent,
+      import('../admin-panel.component').then(
+        (module) => module.AdminPanelComponent,
       ),
-    data: { title: 'User Management', section: 'Admin portal' },
+    data: {
+      title: 'User Management',
+      description: 'Search members, review account roles and manage account access.',
+      page: 'users',
+    },
   },
 ];
