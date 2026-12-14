@@ -20,92 +20,11 @@ type PageKey =
   | 'contact'
   | 'faq';
 
-type Language = 'en' | 'mr';
-
 interface PageCopy {
   eyebrow: string;
   title: string;
   subtitle: string;
 }
-
-const pageCopy: Record<Language, Record<PageKey, PageCopy>> = {
-  en: {
-    'how-it-works': {
-      eyebrow: 'How it works',
-      title: 'A simple path to meaningful connections.',
-      subtitle:
-        'Create your profile, discover compatible people and connect at a pace that feels comfortable.',
-    },
-    community: {
-      eyebrow: 'Maratha community',
-      title: 'Rooted in Maharashtra. Connected across the world.',
-      subtitle:
-        'A Maratha-first experience designed around families, native places and meaningful traditions.',
-    },
-    'success-stories': {
-      eyebrow: 'Success stories',
-      title: 'Real journeys, meaningful beginnings.',
-      subtitle:
-        'Stories from families who found a respectful and thoughtful way to connect.',
-    },
-    membership: {
-      eyebrow: 'Membership plans',
-      title: 'Choose the support that fits your journey.',
-      subtitle:
-        'Start with the essentials, or unlock more discovery and communication tools.',
-    },
-    contact: {
-      eyebrow: 'Contact us',
-      title: 'We are here to help.',
-      subtitle:
-        'Have a question about Varmala? Send us a message and our team will respond.',
-    },
-    faq: {
-      eyebrow: 'Frequently asked questions',
-      title: 'Answers for your journey.',
-      subtitle:
-        'Find clear information about profiles, privacy, membership and matchmaking.',
-    },
-  },
-  mr: {
-    'how-it-works': {
-      eyebrow: 'हे कसे कार्य करते',
-      title: 'अर्थपूर्ण नात्याचा सोपा प्रवास.',
-      subtitle:
-        'प्रोफाइल तयार करा, योग्य व्यक्तींना शोधा आणि आरामदायक गतीने संवाद साधा.',
-    },
-    community: {
-      eyebrow: 'मराठा समुदाय',
-      title: 'महाराष्ट्रात रुजलेले. जगभर जोडलेले.',
-      subtitle:
-        'कुटुंबे, मूळ गाव आणि अर्थपूर्ण परंपरांभोवती तयार केलेला मराठा-केंद्रित अनुभव.',
-    },
-    'success-stories': {
-      eyebrow: 'यशोगाथा',
-      title: 'वास्तव प्रवास, अर्थपूर्ण सुरुवात.',
-      subtitle:
-        'आदरयुक्त आणि विचारपूर्वक जोडणी शोधलेल्या कुटुंबांच्या कथा.',
-    },
-    membership: {
-      eyebrow: 'सदस्यत्व योजना',
-      title: 'आपल्या प्रवासाला योग्य समर्थन निवडा.',
-      subtitle:
-        'मूलभूत सुविधांपासून सुरुवात करा किंवा अधिक शोध आणि संवाद सुविधा अनलॉक करा.',
-    },
-    contact: {
-      eyebrow: 'संपर्क',
-      title: 'आम्ही मदतीसाठी आहोत.',
-      subtitle:
-        'वरमाला बद्दल प्रश्न आहे? संदेश पाठवा, आमची टीम प्रतिसाद देईल.',
-    },
-    faq: {
-      eyebrow: 'वारंवार विचारले जाणारे प्रश्न',
-      title: 'आपल्या प्रवासासाठी उत्तरे.',
-      subtitle:
-        'प्रोफाइल, गोपनीयता, सदस्यत्व आणि विवाह जुळवणीची स्पष्ट माहिती मिळवा.',
-    },
-  },
-};
 
 @Component({
   selector: 'app-public-info',
@@ -170,17 +89,22 @@ export class PublicInfoComponent {
   ];
 
   get copy(): PageCopy {
-    const page =
-      this.page() === 'success-stories'
-        ? 'successStories'
-        : this.page();
+    const page = this.page();
+    const translationPage =
+      page === 'how-it-works'
+        ? 'howItWorks'
+        : page === 'success-stories'
+          ? 'successStories'
+          : page;
     return {
       eyebrow: this.languageService.translate(
-        `publicInfo.${page}.eyebrow`,
+        `publicInfo.${translationPage}.eyebrow`,
       ),
-      title: this.languageService.translate(`publicInfo.${page}.title`),
+      title: this.languageService.translate(
+        `publicInfo.${translationPage}.title`,
+      ),
       subtitle: this.languageService.translate(
-        `publicInfo.${page}.subtitle`,
+        `publicInfo.${translationPage}.subtitle`,
       ),
     };
   }

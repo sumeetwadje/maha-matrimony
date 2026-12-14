@@ -32,11 +32,6 @@ export class LanguageService {
   }
 
   translate(key: string): string {
-    const translated = this.transloco.translate(key);
-    if (translated !== key) {
-      return translated;
-    }
-
     const translations = this.language() === 'mr' ? mr : en;
     return this.getNestedValue(translations, key) ?? key;
   }

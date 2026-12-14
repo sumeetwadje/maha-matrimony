@@ -18,7 +18,7 @@ The API runs at `http://localhost:4000/api/v1`.
 The seed creates:
 
 - Admin: mobile `9999999999`, password `123456`
-- Demo member: mobile `9876543210`, password `123456`
+- Demo member: mobile `8806897405`, password `123456`
 
 Change the seeded credentials in `.env` before using the backend outside local development.
 

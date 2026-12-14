@@ -46,7 +46,7 @@ npm run backend:dev
 The seed creates:
 
 - Admin: mobile `9999999999`, password `123456`
-- Demo member: mobile `9876543210`, password `123456`
+- Demo member: mobile `8806897405`, password `123456`
 
 Change these credentials before deploying.
 
