@@ -1,9 +1,17 @@
 <div class="details-shell">
   <header class="topbar">
-    <a class="brand" routerLink="/" aria-label="Varmala home">
+    @if (publicMode()){<a class="brand" routerLink="/" aria-label="Varmala home">
       <span class="brand-mark">व</span>
       <span><strong>वरमाला</strong><small>Varmala</small></span>
-    </a>
+    </a>} @else {
+      <div class="brand">
+        <span class="brand-mark">व</span>
+        <span>
+        <strong>वरमाला</strong>
+        <small>Varmala</small>
+        </span>
+      </div>
+    }
     <nav>
       <a routerLink="/member/dashboard">Dashboard</a>
       <a routerLink="/member/search">Search</a>

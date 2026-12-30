@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ProfileService } from '../../core/services/profile.service';
@@ -85,13 +85,21 @@ export class DashboardComponent {
   readonly profileName = signal('Member');
   readonly memberSince = signal('');
   readonly profilePhotos = signal<string[]>([]);
+  readonly publicMode = signal(false);
+  private readonly route = inject(ActivatedRoute);
 
   readonly matches = this.profileService
     .getRecommendedProfiles('Groom')
     .slice(0, 3);
+readonly todayDate = signal(new Date().toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+  }),
+);
 
   constructor() {
     void this.loadProfile();
+    this.publicMode.set(this.route.snapshot.data['publicMode'] === true);
   }
 
   t(key: TranslationKey): string {

@@ -71,6 +71,7 @@ export class MemberPageComponent {
   readonly conversations = signal<Conversation[]>([]);
   readonly messages = signal<Message[]>([]);
   readonly messageText = signal('');
+  readonly publicMode = signal(false);
   readonly profileId = signal(
     isPlatformBrowser(this.platformId)
       ? sessionStorage.getItem('varmala-profile-id') ?? ''
@@ -115,6 +116,7 @@ export class MemberPageComponent {
   constructor() {
     void this.loadSettings();
     void this.loadConversations();
+    this.publicMode.set(this.route.snapshot.data['publicMode'] === true);
   }
 
   get title(): string {
