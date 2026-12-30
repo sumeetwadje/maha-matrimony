@@ -1,17 +1,21 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 import {
   CommunityOption,
   RegistrationApiContract,
   RegistrationDraft,
 } from '../models/registration.models';
+import { API_BASE_URL } from '../config/api.config';
 
 const DRAFT_KEY = 'varmala-registration-draft';
 
 @Injectable({ providedIn: 'root' })
 export class RegistrationService implements RegistrationApiContract {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly http = inject(HttpClient);
 
   readonly communities: CommunityOption[] = [
     { id: 'maratha', name: 'Maratha', nameMarathi: 'मराठा' },
@@ -36,39 +40,68 @@ export class RegistrationService implements RegistrationApiContract {
   }
 
   async sendOtp(mobileNumber: string): Promise<{ expiresInSeconds: number }> {
-    await this.delay(450);
-    if (!/^([6-9]\d{9})$/.test(mobileNumber)) {
-      throw new Error('INVALID_MOBILE');
-    }
-    return { expiresInSeconds: 300 };
+    return firstValueFrom(
+      this.http.post<{ expiresInSeconds: number }>(
+        `${API_BASE_URL}/auth/otp/send`,
+        { mobileNumber },
+      ),
+    );
   }
 
   async verifyOtp(
     mobileNumber: string,
     otp: string,
   ): Promise<{ verified: boolean }> {
-    await this.delay(450);
-    if (!mobileNumber || otp !== '123456') {
-      throw new Error('INVALID_OTP');
-    }
-    return { verified: true };
+    return firstValueFrom(
+      this.http.post<{ verified: boolean }>(
+        `${API_BASE_URL}/auth/otp/verify`,
+        { mobileNumber, otp },
+      ),
+    );
   }
 
   async saveDraft(draft: RegistrationDraft): Promise<{ savedAt: string }> {
-    if (this.isBrowser()) {
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    }
-    return { savedAt: new Date().toISOString() };
+    return firstValueFrom(
+      this.http.put<{ savedAt: string }>(
+        `${API_BASE_URL}/registrations/draft/${draft.account.mobileNumber}`,
+        draft,
+      ),
+    );
+  }
+
+  async getDraftFromServer(
+    mobileNumber: string,
+  ): Promise<RegistrationDraft | null> {
+    return firstValueFrom(
+      this.http.get<RegistrationDraft | null>(
+        `${API_BASE_URL}/registrations/draft/${mobileNumber}`,
+      ),
+    );
   }
 
   async submitRegistration(
     draft: RegistrationDraft,
-  ): Promise<{ registrationId: string }> {
-    await this.delay(650);
+  ): Promise<{
+    registrationId: string;
+    accessToken: string;
+    memberId: string;
+    role: 'member';
+  }> {
+    const response = await firstValueFrom(
+      this.http.post<{
+        registrationId: string;
+        accessToken: string;
+        memberId: string;
+        role: 'member';
+      }>(
+        `${API_BASE_URL}/registrations`,
+        draft,
+      ),
+    );
     if (this.isBrowser()) {
       window.localStorage.removeItem(DRAFT_KEY);
     }
-    return { registrationId: `LG-${Date.now().toString().slice(-8)}` };
+    return response;
   }
 
   private isBrowser(): boolean {

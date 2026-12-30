@@ -13,7 +13,6 @@ import {
   LanguageService,
 } from '../../core/transloco/language.service';
 
-type Language = 'en' | 'mr';
 type LoginMode = 'password' | 'otp';
 type AccountType = 'member' | 'admin';
 
@@ -49,80 +48,6 @@ type TranslationKey =
   | 'demoOtp'
   | 'adminHint'
   | 'required';
-
-const translations: Record<Language, Record<TranslationKey, string>> = {
-  en: {
-    brandTagline: 'A trusted destination for meaningful Maratha matchmaking',
-    secureLogin: 'Secure login',
-    language: 'Language',
-    welcomeBack: 'Welcome back',
-    loginTitle: 'Sign in to your Varmala account',
-    loginSubtitle:
-      'Continue discovering meaningful Maratha connections, safely and privately.',
-    passwordLogin: 'Password',
-    otpLogin: 'OTP',
-    memberLogin: 'Member',
-    adminLogin: 'Admin',
-    mobileNumber: 'Mobile number',
-    mobileHint: '10-digit mobile number',
-    password: 'Password',
-    passwordHint: 'Enter your password',
-    otp: 'One-time password',
-    otpHint: '6-digit OTP',
-    sendOtp: 'Send OTP',
-    resendOtp: 'Resend OTP',
-    rememberMe: 'Keep me signed in',
-    forgotPassword: 'Forgot password?',
-    login: 'Sign in',
-    loggingIn: 'Signing in...',
-    newToVarmala: 'New to Varmala?',
-    createProfile: 'Create your profile',
-    privacy:
-      'Your contact details and profile activity remain private.',
-    invalidMobile: 'Enter a valid 10-digit mobile number',
-    invalidCredentials:
-      'The details are incorrect. For this demo, use password or OTP 123456.',
-    demoPassword: 'Demo password: 123456',
-    demoOtp: 'Demo OTP: 123456',
-    adminHint: 'Demo admin mobile: 9999999999',
-    required: 'This field is required',
-  },
-  mr: {
-    brandTagline: 'अर्थपूर्ण मराठी विवाहासाठी विश्वासार्ह ठिकाण',
-    secureLogin: 'सुरक्षित लॉग इन',
-    language: 'भाषा',
-    welcomeBack: 'पुन्हा स्वागत आहे',
-    loginTitle: 'आपल्या वरमाला खात्यात साइन इन करा',
-    loginSubtitle:
-      'अर्थपूर्ण मराठा नाती सुरक्षित आणि खासगी पद्धतीने शोधत राहा.',
-    passwordLogin: 'पासवर्ड',
-    otpLogin: 'OTP',
-    memberLogin: 'सदस्य',
-    adminLogin: 'प्रशासक',
-    mobileNumber: 'मोबाइल नंबर',
-    mobileHint: '१० अंकी मोबाइल नंबर',
-    password: 'पासवर्ड',
-    passwordHint: 'आपला पासवर्ड टाका',
-    otp: 'एक-वेळचा पासवर्ड',
-    otpHint: '६ अंकी OTP',
-    sendOtp: 'OTP पाठवा',
-    resendOtp: 'OTP पुन्हा पाठवा',
-    rememberMe: 'मला साइन इन केलेले ठेवा',
-    forgotPassword: 'पासवर्ड विसरलात?',
-    login: 'साइन इन',
-    loggingIn: 'साइन इन होत आहे...',
-    newToVarmala: 'वरमाला वर नवीन?',
-    createProfile: 'प्रोफाइल तयार करा',
-    privacy: 'आपला संपर्क तपशील आणि प्रोफाइलची गतिविधी खासगी राहते.',
-    invalidMobile: 'वैध १० अंकी मोबाइल नंबर टाका',
-    invalidCredentials:
-      'तपशील चुकीचे आहेत. डेमोसाठी पासवर्ड किंवा OTP 123456 वापरा.',
-    demoPassword: 'डेमो पासवर्ड: 123456',
-    demoOtp: 'डेमो OTP: 123456',
-    adminHint: 'डेमो प्रशासक मोबाइल: 9999999999',
-    required: 'ही माहिती आवश्यक आहे',
-  },
-};
 
 @Component({
   selector: 'app-login',

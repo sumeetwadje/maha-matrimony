@@ -12,7 +12,6 @@ import {
   LanguageService,
 } from '../../core/transloco/language.service';
 
-type Language = 'en' | 'mr';
 type ResetStep = 'mobile' | 'otp' | 'password' | 'complete';
 
 type TranslationKey =
@@ -42,71 +41,6 @@ type TranslationKey =
   | 'passwordMismatch'
   | 'passwordRules'
   | 'required';
-
-const translations: Record<Language, Record<TranslationKey, string>> = {
-  en: {
-    brandTagline: 'A trusted destination for meaningful Maratha matchmaking',
-    secureRecovery: 'Secure account recovery',
-    forgotTitle: 'Reset your password',
-    forgotSubtitle:
-      'Verify your mobile number and create a new password for your Varmala account.',
-    mobileNumber: 'Mobile number',
-    mobileHint: '10-digit mobile number',
-    sendOtp: 'Send OTP',
-    resendOtp: 'Resend OTP',
-    otp: 'One-time password',
-    otpHint: '6-digit OTP',
-    verifyOtp: 'Verify OTP',
-    demoOtp: 'Demo OTP: 123456',
-    newPassword: 'New password',
-    confirmPassword: 'Confirm password',
-    passwordHint: 'Minimum 8 characters',
-    resetPassword: 'Reset password',
-    resetting: 'Resetting...',
-    backToLogin: 'Back to login',
-    completeTitle: 'Password reset complete',
-    completeSubtitle:
-      'Your password has been updated. You can now sign in with your new password.',
-    goToLogin: 'Go to login',
-    invalidMobile: 'Enter a valid 10-digit mobile number',
-    invalidOtp: 'Enter the demo OTP 123456',
-    passwordMismatch: 'Passwords do not match',
-    passwordRules:
-      'Use at least 8 characters with one uppercase letter and one number.',
-    required: 'This field is required',
-  },
-  mr: {
-    brandTagline: 'अर्थपूर्ण मराठी विवाहासाठी विश्वासार्ह ठिकाण',
-    secureRecovery: 'सुरक्षित खाते पुनर्प्राप्ती',
-    forgotTitle: 'पासवर्ड रीसेट करा',
-    forgotSubtitle:
-      'मोबाइल नंबर सत्यापित करा आणि वरमाला खात्यासाठी नवीन पासवर्ड तयार करा.',
-    mobileNumber: 'मोबाइल नंबर',
-    mobileHint: '१० अंकी मोबाइल नंबर',
-    sendOtp: 'OTP पाठवा',
-    resendOtp: 'OTP पुन्हा पाठवा',
-    otp: 'एक-वेळचा पासवर्ड',
-    otpHint: '६ अंकी OTP',
-    verifyOtp: 'OTP सत्यापित करा',
-    demoOtp: 'डेमो OTP: 123456',
-    newPassword: 'नवीन पासवर्ड',
-    confirmPassword: 'पासवर्ड पुन्हा टाका',
-    passwordHint: 'किमान ८ अक्षरे',
-    resetPassword: 'पासवर्ड रीसेट करा',
-    resetting: 'रीसेट होत आहे...',
-    backToLogin: 'लॉग इनकडे परत',
-    completeTitle: 'पासवर्ड रीसेट पूर्ण',
-    completeSubtitle:
-      'आपला पासवर्ड अपडेट झाला आहे. आता नवीन पासवर्डने साइन इन करा.',
-    goToLogin: 'लॉग इनवर जा',
-    invalidMobile: 'वैध १० अंकी मोबाइल नंबर टाका',
-    invalidOtp: 'डेमो OTP 123456 टाका',
-    passwordMismatch: 'पासवर्ड जुळत नाहीत',
-    passwordRules:
-      'किमान ८ अक्षरे, एक मोठा अक्षर आणि एक अंक वापरा.',
-    required: 'ही माहिती आवश्यक आहे',
-  },
-};
 
 @Component({
   selector: 'app-forgot-password',
@@ -215,6 +149,7 @@ export class ForgotPasswordComponent {
     try {
       await this.recoveryService.resetPassword(
         this.form.controls.mobileNumber.value,
+        this.form.controls.otp.value,
         passwordControl.value,
       );
       this.step.set('complete');

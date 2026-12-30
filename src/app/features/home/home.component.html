@@ -34,6 +34,37 @@
       <a class="login-link" routerLink="/auth/login">{{ t('login') }}</a>
       <a class="register-link" routerLink="/register">{{ t('register') }}</a>
     </div>
+
+    <button
+      type="button"
+      class="mobile-menu-button"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      aria-label="Toggle navigation menu"
+    >
+      {{ mobileMenuOpen() ? '×' : '☰' }}
+    </button>
+
+    <nav
+      class="mobile-nav"
+      [class.open]="mobileMenuOpen()"
+      aria-label="Mobile navigation"
+    >
+      <a routerLink="/" fragment="home" (click)="closeMobileMenu()">{{ t('home') }}</a>
+      <a routerLink="/find-bride" (click)="closeMobileMenu()">{{ t('findBride') }}</a>
+      <a routerLink="/find-groom" (click)="closeMobileMenu()">{{ t('findGroom') }}</a>
+      <a routerLink="/about" (click)="closeMobileMenu()">{{ t('about') }}</a>
+      <a routerLink="/how-it-works" (click)="closeMobileMenu()">{{ t('howItWorks') }}</a>
+      <a routerLink="/community" (click)="closeMobileMenu()">Community</a>
+      <a routerLink="/success-stories" (click)="closeMobileMenu()">Success Stories</a>
+      <a routerLink="/membership" (click)="closeMobileMenu()">Membership</a>
+      <a routerLink="/contact" (click)="closeMobileMenu()">Contact</a>
+      <a routerLink="/faq" (click)="closeMobileMenu()">FAQ</a>
+      <div class="mobile-account-links">
+        <a routerLink="/auth/login" (click)="closeMobileMenu()">{{ t('login') }}</a>
+        <a routerLink="/register" (click)="closeMobileMenu()">{{ t('register') }}</a>
+      </div>
+    </nav>
   </header>
 
   <main>

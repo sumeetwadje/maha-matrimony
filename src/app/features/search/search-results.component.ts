@@ -80,6 +80,7 @@ export class SearchResultsComponent {
     });
     this.applyFilters();
     this.loadSavedSearches();
+    void this.profileActions.loadStateFromApi();
   }
 
   get visibleProfiles(): MemberProfile[] {
@@ -100,13 +101,16 @@ export class SearchResultsComponent {
     return Math.max(1, Math.ceil(this.profiles().length / this.pageSize));
   }
 
-  applyFilters(): void {
+  async applyFilters(): Promise<void> {
     const value = this.filterForm.getRawValue() as ProfileSearchFilters;
-    this.profiles.set(
-      this.profileService
-        .getProfiles(value)
-        .filter((profile) => !this.profileActions.isBlocked(profile.id)),
-    );
+    try {
+      this.profiles.set(
+        (await this.profileService.getProfilesFromApi(value))
+          .filter((profile) => !this.profileActions.isBlocked(profile.id)),
+      );
+    } catch {
+      this.profiles.set([]);
+    }
     this.page.set(1);
   }
 

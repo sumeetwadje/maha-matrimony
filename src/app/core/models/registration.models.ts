@@ -15,6 +15,7 @@ export interface RegistrationDraft {
     mobileNumber: string;
     email: string;
     otpVerified: boolean;
+    otp: string;
   };
   profileType: ProfileType | '';
   basic: {
@@ -50,5 +51,11 @@ export interface RegistrationApiContract {
   sendOtp(mobileNumber: string): Promise<{ expiresInSeconds: number }>;
   verifyOtp(mobileNumber: string, otp: string): Promise<{ verified: boolean }>;
   saveDraft(draft: RegistrationDraft): Promise<{ savedAt: string }>;
-  submitRegistration(draft: RegistrationDraft): Promise<{ registrationId: string }>;
+  getDraftFromServer(mobileNumber: string): Promise<RegistrationDraft | null>;
+  submitRegistration(draft: RegistrationDraft): Promise<{
+    registrationId: string;
+    accessToken: string;
+    memberId: string;
+    role: 'member';
+  }>;
 }

@@ -1,5 +1,9 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+
+import { API_BASE_URL } from '../config/api.config';
 
 export interface LoginRequest {
   mobileNumber: string;
@@ -18,34 +22,26 @@ export interface LoginResponse {
 export interface LoginApiContract {
   login(request: LoginRequest): Promise<LoginResponse>;
   sendOtp(mobileNumber: string): Promise<{ expiresInSeconds: number }>;
+  logout(): Promise<{ logout: boolean }>;
 }
 
 @Injectable({ providedIn: 'root' })
 export class LoginService implements LoginApiContract {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly http = inject(HttpClient);
 
   async login(request: LoginRequest): Promise<LoginResponse> {
-    await this.delay(550);
-
-    const isAdmin =
-      request.accountType === 'admin' &&
-      request.mobileNumber === '9999999999' &&
-      request.password === '123456';
-    const isMember =
-      request.accountType === 'member' &&
-      ((request.password === '123456' &&
-        request.password !== undefined) ||
-        (request.otp === '123456' && request.otp !== undefined));
-
-    if (!isAdmin && !isMember) {
-      throw new Error('INVALID_CREDENTIALS');
-    }
-
-    const response = {
-      accessToken: 'demo-access-token',
-      memberId: isAdmin ? 'demo-admin' : 'demo-member',
-      role: isAdmin ? ('admin' as const) : ('member' as const),
-    };
+    const response = await firstValueFrom(
+      this.http.post<LoginResponse>(
+        `${API_BASE_URL}/auth/login`,
+        {
+          mobileNumber: request.mobileNumber,
+          password: request.password,
+          otp: request.otp,
+          accountType: request.accountType,
+        },
+      ),
+    );
 
     if (isPlatformBrowser(this.platformId)) {
       const storage = request.rememberMe ? localStorage : sessionStorage;
@@ -56,14 +52,25 @@ export class LoginService implements LoginApiContract {
   }
 
   async sendOtp(mobileNumber: string): Promise<{ expiresInSeconds: number }> {
-    await this.delay(450);
-    if (!/^([6-9]\d{9})$/.test(mobileNumber)) {
-      throw new Error('INVALID_MOBILE');
-    }
-    return { expiresInSeconds: 300 };
+    return firstValueFrom(
+      this.http.post<{ expiresInSeconds: number }>(
+        `${API_BASE_URL}/auth/otp/send`,
+        { mobileNumber },
+      ),
+    );
   }
 
-  private delay(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, milliseconds));
+  async logout(): Promise<{ logout: boolean }> {
+    const response = await firstValueFrom(
+      this.http.post<{ logout: boolean }>(
+        `${API_BASE_URL}/auth/logout`,
+        {},
+      ),
+    );
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('varmala-auth');
+      sessionStorage.removeItem('varmala-auth');
+    }
+    return response;
   }
 }

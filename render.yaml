@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: maha-matrimony-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_MOBILE
+        value: 9999999999
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_EMAIL
+        value: admin@example.com
+      - key: DEMO_MEMBER_MOBILE
+        value: 8806897405
+      - key: DEMO_MEMBER_PASSWORD
+        sync: false

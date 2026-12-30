@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import {
   ActivatedRoute,
@@ -6,6 +7,9 @@ import {
   RouterLink,
   RouterLinkActive,
 } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+
+import { API_BASE_URL } from '../../core/config/api.config';
 
 type AdminPage =
   | 'dashboard'
@@ -18,7 +22,7 @@ type AdminPage =
   | 'audit-logs';
 
 interface AdminUser {
-  id: number;
+  id: number | string;
   name: string;
   email: string;
   role: 'Member' | 'Premium member';
@@ -27,7 +31,7 @@ interface AdminUser {
 }
 
 interface VerificationProfile {
-  id: number;
+  id: number | string;
   name: string;
   profileType: 'Bride' | 'Groom';
   submitted: string;
@@ -59,7 +63,7 @@ interface CmsItem {
 }
 
 interface Report {
-  id: number;
+  id: number | string;
   reportedProfile: string;
   reason: string;
   reporter: string;
@@ -84,6 +88,7 @@ interface AuditEntry {
 export class AdminPanelComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly http = inject(HttpClient);
 
   readonly page = (this.route.snapshot.data['page'] ??
     'dashboard') as AdminPage;
@@ -95,6 +100,7 @@ export class AdminPanelComponent {
     'Monitor the Varmala platform and manage key operations.';
   readonly mobileMenuOpen = signal(false);
   readonly searchQuery = signal('');
+  readonly dashboardStats = signal<Record<string, number>>({});
 
   readonly users = signal<AdminUser[]>([
     {
@@ -260,6 +266,27 @@ export class AdminPanelComponent {
     },
   ]);
 
+  constructor() {
+    void this.loadAdminData();
+  }
+
+  async loadAdminData(): Promise<void> {
+    try {
+      const [dashboard, users, verification, reports] = await Promise.all([
+        firstValueFrom(this.http.get<Record<string, number>>(`${API_BASE_URL}/admin/dashboard`)),
+        firstValueFrom(this.http.get<AdminUser[]>(`${API_BASE_URL}/admin/users`)),
+        firstValueFrom(this.http.get<VerificationProfile[]>(`${API_BASE_URL}/admin/verification`)),
+        firstValueFrom(this.http.get<Report[]>(`${API_BASE_URL}/admin/reports`)),
+      ]);
+      this.dashboardStats.set(dashboard);
+      this.users.set(users);
+      this.verificationQueue.set(verification);
+      this.reports.set(reports);
+    } catch {
+      // Keep demo data fallback for unavailable admin APIs.
+    }
+  }
+
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update((open) => !open);
   }
@@ -278,7 +305,7 @@ export class AdminPanelComponent {
     );
   }
 
-  toggleUserStatus(id: number): void {
+  toggleUserStatus(id: number | string): void {
     this.users.update((users) =>
       users.map((user) =>
         user.id === id
@@ -293,9 +320,16 @@ export class AdminPanelComponent {
   }
 
   setVerificationStatus(
-    id: number,
+    id: number | string,
     status: 'Approved' | 'Rejected',
   ): void {
+    const profileId = String(id);
+    void firstValueFrom(
+      this.http.patch(
+        `${API_BASE_URL}/admin/verification/${profileId}`,
+        { status: status.toUpperCase() },
+      ),
+    );
     this.verificationQueue.update((profiles) =>
       profiles.map((profile) =>
         profile.id === id ? { ...profile, status } : profile,
@@ -331,7 +365,7 @@ export class AdminPanelComponent {
     );
   }
 
-  resolveReport(id: number): void {
+  resolveReport(id: number | string): void {
     this.reports.update((reports) =>
       reports.map((report) =>
         report.id === id ? { ...report, status: 'Resolved' } : report,

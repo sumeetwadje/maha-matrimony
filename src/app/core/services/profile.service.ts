@@ -1,10 +1,13 @@
 import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 import {
   MemberProfile,
   ProfileSearchFilters,
 } from '../models/profile.models';
 import { MatchmakingService } from './matchmaking.service';
+import { API_BASE_URL } from '../config/api.config';
 
 const profiles: MemberProfile[] = [
   {
@@ -290,6 +293,44 @@ const profiles: MemberProfile[] = [
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
   private readonly matchmaking = inject(MatchmakingService);
+  private readonly http = inject(HttpClient);
+
+  async getProfilesFromApi(
+    filters?: Partial<ProfileSearchFilters>,
+  ): Promise<MemberProfile[]> {
+    const params = new URLSearchParams();
+    Object.entries(filters ?? {}).forEach(([key, value]) => {
+      if (value !== '' && value !== null && value !== undefined) {
+        params.set(key, String(value));
+      }
+    });
+    return firstValueFrom(
+      this.http.get<MemberProfile[]>(
+        `${API_BASE_URL}/search?${params.toString()}`,
+      ),
+    );
+  }
+
+  async getProfileFromApi(id: string): Promise<MemberProfile | undefined> {
+    try {
+      const profile = await firstValueFrom(
+        this.http.get<MemberProfile>(`${API_BASE_URL}/search/profile/${id}`),
+      );
+      return profile;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async getRecommendations(
+    lookingFor: MemberProfile['gender'],
+  ): Promise<MemberProfile[]> {
+    return firstValueFrom(
+      this.http.get<MemberProfile[]>(
+        `${API_BASE_URL}/search/recommendations?lookingFor=${lookingFor}`,
+      ),
+    );
+  }
 
   getProfiles(filters?: Partial<ProfileSearchFilters>): MemberProfile[] {
     let result = [...profiles];

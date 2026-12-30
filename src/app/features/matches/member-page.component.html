@@ -7,12 +7,34 @@
     <nav>
       <a routerLink="/member/dashboard"><span>⌂</span>Dashboard</a>
       <a routerLink="/member/search"><span>⌕</span>Search profiles</a>
-      <a [class.active]="page() === 'recommended-matches'" routerLink="/member/recommended-matches"><span>✦</span>Recommended</a>
-      <a [class.active]="page() === 'shortlisted'" routerLink="/member/shortlisted"><span>♡</span>Shortlisted</a>
-      <a [class.active]="page() === 'interests-sent' || page() === 'interests-received'" routerLink="/member/interests/received"><span>◇</span>Interests</a>
-      <a [class.active]="page() === 'messaging'" routerLink="/member/messaging"><span>□</span>Messages</a>
-      <a [class.active]="page() === 'membership'" routerLink="/member/membership"><span>♢</span>Membership</a>
-      <a [class.active]="page() === 'settings'" routerLink="/member/settings"><span>⚙</span>Settings</a>
+      <a
+        [class.active]="page() === 'recommended-matches'"
+        routerLink="/member/recommended-matches"
+        ><span>✦</span>Recommended</a
+      >
+      <a
+        [class.active]="page() === 'shortlisted'"
+        routerLink="/member/shortlisted"
+        ><span>♡</span>Shortlisted</a
+      >
+      <a
+        [class.active]="
+          page() === 'interests-sent' || page() === 'interests-received'
+        "
+        routerLink="/member/interests/received"
+        ><span>◇</span>Interests</a
+      >
+      <a [class.active]="page() === 'messaging'" routerLink="/member/messaging"
+        ><span>□</span>Messages</a
+      >
+      <a
+        [class.active]="page() === 'membership'"
+        routerLink="/member/membership"
+        ><span>♢</span>Membership</a
+      >
+      <a [class.active]="page() === 'settings'" routerLink="/member/settings"
+        ><span>⚙</span>Settings</a
+      >
     </nav>
     <a class="logout" routerLink="/auth/login">↪ Log out</a>
   </aside>
@@ -24,7 +46,11 @@
         <h1>{{ title }}</h1>
       </div>
       <div class="topbar-actions">
-        <a routerLink="/member/notifications" [class.active]="page() === 'notifications'">♢ <b>3</b></a>
+        <a
+          routerLink="/member/notifications"
+          [class.active]="page() === 'notifications'"
+          >♢ <b>3</b></a
+        >
         <span>P</span>
       </div>
     </header>
@@ -42,7 +68,7 @@
       </div>
 
       @switch (page()) {
-        @case ('recommended-matches') {
+        @case ("recommended-matches") {
           <div class="profile-grid">
             @for (profile of profiles; track profile.id) {
               <article class="profile-card">
@@ -51,12 +77,21 @@
                   <span>{{ profile.compatibility }}% match</span>
                 </div>
                 <div>
-                  <h3>{{ profile.name }} <small>{{ profile.age }}</small></h3>
+                  <h3>
+                    {{ profile.name }} <small>{{ profile.age }}</small>
+                  </h3>
                   <p>{{ profile.location }}</p>
                   <p>{{ profile.profession }}</p>
                   <div class="card-actions">
-                    <a [routerLink]="['/member/profiles', profile.id]">View profile</a>
-                    <button type="button" (click)="setStatus(profile.name + ' added to shortlist.')">♡</button>
+                    <a [routerLink]="['/member/profiles', profile.id]"
+                      >View profile</a
+                    >
+                    <button
+                      type="button"
+                      (click)="setStatus(profile.name + ' added to shortlist.')"
+                    >
+                      ♡
+                    </button>
                   </div>
                 </div>
               </article>
@@ -64,18 +99,33 @@
           </div>
         }
 
-        @case ('shortlisted') {
+        @case ("shortlisted") {
           <div class="profile-grid">
             @for (profile of shortlistedProfiles; track profile.id) {
               <article class="profile-card">
-                <div class="profile-image"><img [src]="profile.image" [alt]="profile.name" /><span>Shortlisted</span></div>
+                <div class="profile-image">
+                  <img [src]="profile.image" [alt]="profile.name" /><span
+                    >Shortlisted</span
+                  >
+                </div>
                 <div>
-                  <h3>{{ profile.name }} <small>{{ profile.age }}</small></h3>
+                  <h3>
+                    {{ profile.name }} <small>{{ profile.age }}</small>
+                  </h3>
                   <p>{{ profile.location }}</p>
                   <p>{{ profile.profession }}</p>
                   <div class="card-actions">
-                    <a [routerLink]="['/member/profiles', profile.id]">View profile</a>
-                    <button type="button" (click)="setStatus(profile.name + ' removed from shortlist.')">×</button>
+                    <a [routerLink]="['/member/profiles', profile.id]"
+                      >View profile</a
+                    >
+                    <button
+                      type="button"
+                      (click)="
+                        setStatus(profile.name + ' removed from shortlist.')
+                      "
+                    >
+                      ×
+                    </button>
                   </div>
                 </div>
               </article>
@@ -83,115 +133,234 @@
           </div>
         }
 
-        @case ('interests-sent') {
+        @case ("interests-sent") {
           <div class="interest-list">
             @for (profile of sentProfiles; track profile.id) {
               <article>
                 <img [src]="profile.image" [alt]="profile.name" />
-                <div><h3>{{ profile.name }}</h3><p>{{ profile.location }} · {{ profile.profession }}</p></div>
+                <div>
+                  <h3>{{ profile.name }}</h3>
+                  <p>{{ profile.location }} · {{ profile.profession }}</p>
+                </div>
                 <span class="pending">Pending</span>
-                <a [routerLink]="['/member/profiles', profile.id]">View profile</a>
+                <a [routerLink]="['/member/profiles', profile.id]"
+                  >View profile</a
+                >
               </article>
             }
           </div>
         }
 
-        @case ('interests-received') {
+        @case ("interests-received") {
           <div class="tabs">
-            <a routerLink="/member/interests/received" class="active">Received</a>
+            <a routerLink="/member/interests/received" class="active"
+              >Received</a
+            >
             <a routerLink="/member/interests/sent">Sent</a>
           </div>
           <div class="interest-list">
             @for (profile of profiles.slice(0, 2); track profile.id) {
               <article>
                 <img [src]="profile.image" [alt]="profile.name" />
-                <div><h3>{{ profile.name }}</h3><p>{{ profile.location }} · {{ profile.profession }}</p></div>
+                <div>
+                  <h3>{{ profile.name }}</h3>
+                  <p>{{ profile.location }} · {{ profile.profession }}</p>
+                </div>
                 <span class="new">New interest</span>
                 <div class="interest-actions">
-                  <button type="button" (click)="setStatus('Interest accepted.')">Accept</button>
-                  <button type="button" (click)="setStatus('Interest declined.')">Decline</button>
+                  <button
+                    type="button"
+                    (click)="setStatus('Interest accepted.')"
+                  >
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    (click)="setStatus('Interest declined.')"
+                  >
+                    Decline
+                  </button>
                 </div>
               </article>
             }
           </div>
         }
 
-        @case ('messaging') {
+        @case ("messaging") {
           <div class="messages-layout">
             <aside>
-              @for (name of ['Rahul', 'Sanket', 'Rohan']; track name) {
-                <button type="button" [class.active]="selectedConversation() === name" (click)="selectConversation(name)">
-                  <span>{{ name.charAt(0) }}</span>
-                  <div><strong>{{ name }}</strong><small>Last message · 2h ago</small></div>
+              @for (conversation of conversations(); track conversation.id) {
+                <button
+                  type="button"
+                  [class.active]="selectedConversation() === conversation.participant?.name"
+                  (click)="selectConversation(conversation.participant?.name ?? 'Conversation')"
+                >
+                  <span>{{ conversation.participant?.name?.charAt(0) ?? '?' }}</span>
+                  <div>
+                    <strong>{{ conversation.participant?.name ?? 'Conversation' }}</strong
+                    ><small>{{ conversation.lastMessage?.body ?? 'Start a conversation' }}</small>
+                  </div>
                 </button>
               }
             </aside>
             <section>
-              <div class="conversation-heading"><strong>{{ selectedConversation() }}</strong><small>Active now</small></div>
-              <div class="conversation">
-                <p class="received">Namaste. Your profile looks interesting.</p>
-                <p class="sent">Namaste. Thank you. I would be happy to connect.</p>
-                <p class="received">Please share a convenient time to speak with our families.</p>
+              <div class="conversation-heading">
+                <strong>{{ selectedConversation() }}</strong
+                ><small>Active now</small>
               </div>
-              <form (submit)="$event.preventDefault(); setStatus('Message sent.')">
-                <input type="text" placeholder="Type a message..." />
+              <div class="conversation">
+                @for (message of messages(); track message.id) {
+                  <p
+                    [class.sent]="message.senderProfileId === profileId()"
+                    [class.received]="message.senderProfileId !== profileId()"
+                  >
+                    {{ message.body }}
+                  </p>
+                }
+              </div>
+              <form
+                (submit)="$event.preventDefault(); sendMessage()"
+              >
+                <input
+                  type="text"
+                  [value]="messageText()"
+                  (input)="setMessageText($any($event.target).value)"
+                  placeholder="Type a message..."
+                />
                 <button type="submit">Send</button>
               </form>
             </section>
           </div>
         }
 
-        @case ('notifications') {
+        @case ("notifications") {
           <div class="notification-list">
-            <article><span>◇</span><div><strong>New interest received</strong><p>Rahul expressed interest in your profile.</p><small>2 hours ago</small></div></article>
-            <article><span>◉</span><div><strong>Profile viewed</strong><p>Your profile was viewed 8 times today.</p><small>4 hours ago</small></div></article>
-            <article><span>✦</span><div><strong>New match suggestion</strong><p>Three profiles match your preferences.</p><small>1 day ago</small></div></article>
-            <article><span>✓</span><div><strong>Profile verified</strong><p>Your profile verification is complete.</p><small>2 days ago</small></div></article>
+            <article>
+              <span>◇</span>
+              <div>
+                <strong>New interest received</strong>
+                <p>Rahul expressed interest in your profile.</p>
+                <small>2 hours ago</small>
+              </div>
+            </article>
+            <article>
+              <span>◉</span>
+              <div>
+                <strong>Profile viewed</strong>
+                <p>Your profile was viewed 8 times today.</p>
+                <small>4 hours ago</small>
+              </div>
+            </article>
+            <article>
+              <span>✦</span>
+              <div>
+                <strong>New match suggestion</strong>
+                <p>Three profiles match your preferences.</p>
+                <small>1 day ago</small>
+              </div>
+            </article>
+            <article>
+              <span>✓</span>
+              <div>
+                <strong>Profile verified</strong>
+                <p>Your profile verification is complete.</p>
+                <small>2 days ago</small>
+              </div>
+            </article>
           </div>
         }
 
-        @case ('membership') {
+        @case ("membership") {
           <div class="plans">
             @for (plan of plans; track plan) {
               <article [class.selected]="selectedPlan() === plan">
                 <p>{{ plan }}</p>
-                <h3>{{ plan === 'Free' ? '₹0' : plan === 'Gold' ? '₹999' : '₹1,999' }} <small>/ month</small></h3>
+                <h3>
+                  {{
+                    plan === "Free" ? "₹0" : plan === "Gold" ? "₹999" : "₹1,999"
+                  }}
+                  <small>/ month</small>
+                </h3>
                 <ul>
-                  @if (plan === 'Free') {
-                    <li>Basic profile discovery</li><li>Limited interests</li>
-                  } @else if (plan === 'Gold') {
-                    <li>Advanced filters</li><li>More interests and shortlists</li><li>Profile visibility controls</li>
+                  @if (plan === "Free") {
+                    <li>Basic profile discovery</li>
+                    <li>Limited interests</li>
+                  } @else if (plan === "Gold") {
+                    <li>Advanced filters</li>
+                    <li>More interests and shortlists</li>
+                    <li>Profile visibility controls</li>
                   } @else {
-                    <li>All Gold features</li><li>Priority communication</li><li>Enhanced matchmaking support</li>
+                    <li>All Gold features</li>
+                    <li>Priority communication</li>
+                    <li>Enhanced matchmaking support</li>
                   }
                 </ul>
-                <button type="button" (click)="selectPlan(plan); setStatus(plan + ' plan selected.')">
-                  {{ selectedPlan() === plan ? 'Selected' : 'Choose ' + plan }}
+                <button
+                  type="button"
+                  (click)="
+                    selectPlan(plan); setStatus(plan + ' plan selected.')
+                  "
+                >
+                  {{ selectedPlan() === plan ? "Selected" : "Choose " + plan }}
                 </button>
               </article>
             }
           </div>
         }
 
-        @case ('settings') {
+        @case ("settings") {
           <div class="settings-grid">
             <section>
               <h3>Profile visibility</h3>
-              <label><input type="checkbox" checked /> <span>Allow verified members to view my profile</span></label>
-              <label><input type="checkbox" checked /> <span>Show profile to recommended matches</span></label>
-              <label><input type="checkbox" /> <span>Hide my profile from search</span></label>
+              <label
+                ><input type="checkbox" checked />
+                <span>Allow verified members to view my profile</span></label
+              >
+              <label
+                ><input type="checkbox" checked />
+                <span>Show profile to recommended matches</span></label
+              >
+              <label
+                ><input type="checkbox" />
+                <span>Hide my profile from search</span></label
+              >
             </section>
             <section>
               <h3>Privacy and consent</h3>
-              <label><input type="checkbox" checked /> <span>Allow profile activity notifications</span></label>
-              <label><input type="checkbox" checked /> <span>Allow important account emails</span></label>
-              <label><input type="checkbox" /> <span>Allow marketing updates</span></label>
+              <label
+                ><input type="checkbox" checked />
+                <span>Allow profile activity notifications</span></label
+              >
+              <label
+                ><input type="checkbox" checked />
+                <span>Allow important account emails</span></label
+              >
+              <label
+                ><input type="checkbox" />
+                <span>Allow marketing updates</span></label
+              >
             </section>
             <section>
               <h3>Account</h3>
-              <label><span>Mobile number</span><input type="tel" value="9876543210" /></label>
-              <label><span>Email address</span><input type="email" value="member@example.com" /></label>
-              <button type="button" (click)="saveSettings()">Save settings</button>
+              <label>
+                <span>Display name</span>
+                <input
+                  type="text"
+                  [value]="settingsName()"
+                  (input)="setSettingsName($any($event.target).value)"
+                />
+              </label>
+              <label>
+                <span>Email address</span>
+                <input
+                  type="email"
+                  [value]="settingsEmail()"
+                  (input)="setSettingsEmail($any($event.target).value)"
+                />
+              </label>
+              <button type="button" (click)="saveSettings()">
+                Save settings
+              </button>
               @if (settingsSaved()) {
                 <p class="saved">Settings saved successfully.</p>
               }

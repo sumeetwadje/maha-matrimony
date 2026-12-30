@@ -24,8 +24,14 @@ services:
       DATABASE_URL: postgresql://varmala:varmala@postgres:5432/varmala
       CORS_ORIGIN: http://localhost:4200
       JWT_SECRET: replace-this-with-a-random-production-secret
+      ADMIN_MOBILE: 9999999999
+      ADMIN_PASSWORD: 123456
+      ADMIN_EMAIL: admin@varmala.local
+      DEMO_MEMBER_MOBILE: 8806897405
+      DEMO_MEMBER_PASSWORD: 123456
     ports:
       - "4000:4000"
+    command: sh -c "npm run prisma:deploy && npm run prisma:seed && npm start"
     depends_on:
       postgres:
         condition: service_healthy
