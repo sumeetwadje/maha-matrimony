@@ -1,0 +1,4 @@
+ALTER TABLE "Profile"
+ADD COLUMN "gotra" TEXT,
+ADD COLUMN "kuldaivat" TEXT,
+ADD COLUMN "kuli96" TEXT;

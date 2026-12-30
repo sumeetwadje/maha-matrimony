@@ -48,7 +48,7 @@
 
       <div class="welcome-heading">
         <p>{{ t('today') }}, 12 December</p>
-        <h1>{{ t('welcome') }}</h1>
+        <h1>{{ t('welcome') }}, {{ profileName() }}</h1>
       </div>
 
       <div class="topbar-actions">
@@ -60,7 +60,9 @@
           <span aria-hidden="true">♢</span>
           <b>3</b>
         </a>
-        <div class="member-avatar" aria-hidden="true">P</div>
+        <div class="member-avatar" aria-hidden="true">
+          {{ profileName().charAt(0).toUpperCase() }}
+        </div>
       </div>
     </header>
 
@@ -68,11 +70,11 @@
       <section class="completion-banner">
         <div class="completion-copy">
           <p class="eyebrow">{{ t('completeProfile') }}</p>
-          <h2>{{ t('profileStrength') }} — {{ profileStrength }}%</h2>
+          <h2>{{ t('profileStrength') }} — {{ profileStrength() }}%</h2>
           <p>{{ t('profileStrengthText') }}</p>
         </div>
-        <div class="strength-ring" [style.--strength]="profileStrength + '%'">
-          <span>{{ profileStrength }}%</span>
+        <div class="strength-ring" [style.--strength]="profileStrength() + '%'">
+          <span>{{ profileStrength() }}%</span>
         </div>
         <a routerLink="/member/settings">{{ t('completeNow') }} →</a>
       </section>

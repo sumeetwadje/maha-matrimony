@@ -46,6 +46,9 @@ model Profile {
   communityId     String
   subCommunityId  String?
   surname         String?
+  gotra           String?
+  kuldaivat       String?
+  kuli96          String?
   currentCity     String
   state           String
   nativeVillage   String?
@@ -54,6 +57,27 @@ model Profile {
   qualification   String
   occupation      String
   annualIncome    String?
+  familyType      String?
+  fatherOccupation String?
+  motherOccupation String?
+  siblings        String?
+  familyValues    String?
+  photos          String[]    @default([])
+  diet            String?
+  drinking        String?
+  smoking         String?
+  languages       String?
+  rashi           String?
+  nakshatra       String?
+  manglik         String?
+  kundaliAvailable Boolean   @default(false)
+  minAge          Int?
+  maxAge          Int?
+  expectedEducation String?
+  expectedProfession String?
+  preferredLocations String?
+  acceptDivorced  Boolean   @default(false)
+  partnerNotes    String?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 

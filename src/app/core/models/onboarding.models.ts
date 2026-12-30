@@ -38,5 +38,8 @@ export interface OnboardingDraft {
 
 export interface OnboardingApiContract {
   saveDraft(draft: OnboardingDraft): Promise<{ savedAt: string }>;
-  completeOnboarding(draft: OnboardingDraft): Promise<{ profileId: string }>;
+  completeOnboarding(
+    profileId: string,
+    draft: OnboardingDraft,
+  ): Promise<{ profileId: string }>;
 }

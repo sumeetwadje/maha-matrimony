@@ -149,6 +149,7 @@ export class ForgotPasswordComponent {
     try {
       await this.recoveryService.resetPassword(
         this.form.controls.mobileNumber.value,
+        this.form.controls.otp.value,
         passwordControl.value,
       );
       this.step.set('complete');

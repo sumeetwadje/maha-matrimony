@@ -1,16 +1,20 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 import {
   OnboardingApiContract,
   OnboardingDraft,
 } from '../models/onboarding.models';
+import { API_BASE_URL } from '../config/api.config';
 
 const DRAFT_KEY = 'varmala-onboarding-draft';
 
 @Injectable({ providedIn: 'root' })
 export class OnboardingService implements OnboardingApiContract {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly http = inject(HttpClient);
 
   getDraft(): OnboardingDraft | null {
     if (!isPlatformBrowser(this.platformId)) {
@@ -38,13 +42,19 @@ export class OnboardingService implements OnboardingApiContract {
   }
 
   async completeOnboarding(
+    profileId: string,
     draft: OnboardingDraft,
   ): Promise<{ profileId: string }> {
-    await this.delay(650);
+    const response = await firstValueFrom(
+      this.http.post<{ profileId: string }>(
+        `${API_BASE_URL}/onboarding`,
+        { profileId, ...draft },
+      ),
+    );
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem(DRAFT_KEY);
     }
-    return { profileId: `VM-${Date.now().toString().slice(-8)}` };
+    return response;
   }
 
   private delay(milliseconds: number): Promise<void> {

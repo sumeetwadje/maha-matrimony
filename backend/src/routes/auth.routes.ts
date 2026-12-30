@@ -1,28 +1,114 @@
 import { Router } from 'express';
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 
 import { login } from '../services/auth.service.js';
+import { sendOtp, verifyOtp } from '../services/otp.service.js';
+import { prisma } from '../lib/prisma.js';
 
 export const authRouter = Router();
 
-authRouter.post('/otp/send', (_request, response) => {
-  response.status(501).json({
-    error: {
-      code: 'OTP_PROVIDER_NOT_CONFIGURED',
-      message:
-        'Configure an OTP provider before using this endpoint.',
-    },
+authRouter.post('/otp/send', async (request, response, next) => {
+  const schema = z.object({
+    mobileNumber: z.string().regex(/^([6-9]\d{9})$/),
   });
+  const parsed = schema.safeParse(request.body);
+  if (!parsed.success) {
+    response.status(400).json({
+      error: { code: 'INVALID_REQUEST', message: 'Provide a valid mobile number.' },
+    });
+    return;
+  }
+
+  try {
+    await sendOtp(parsed.data.mobileNumber);
+    response.json({ expiresInSeconds: 600 });
+  } catch (error) {
+    next(error);
+  }
 });
 
-authRouter.post('/otp/verify', (_request, response) => {
-  response.status(501).json({
-    error: {
-      code: 'OTP_PROVIDER_NOT_CONFIGURED',
-      message:
-        'Configure an OTP provider before using this endpoint.',
-    },
+authRouter.post('/otp/verify', async (request, response, next) => {
+  const schema = z.object({
+    mobileNumber: z.string().regex(/^([6-9]\d{9})$/),
+    otp: z.string().regex(/^\d{6}$/),
   });
+  const parsed = schema.safeParse(request.body);
+  if (!parsed.success) {
+    response.status(400).json({
+      error: { code: 'INVALID_REQUEST', message: 'Provide a valid mobile number and OTP.' },
+    });
+    return;
+  }
+
+  try {
+    const verified = await verifyOtp(
+      parsed.data.mobileNumber,
+      parsed.data.otp,
+    );
+    if (!verified) {
+      response.status(401).json({
+        error: { code: 'INVALID_OTP', message: 'The OTP is invalid or expired.' },
+      });
+      return;
+    }
+    response.json({ verified: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+authRouter.post('/password/reset', async (request, response, next) => {
+  const schema = z.object({
+    mobileNumber: z.string().regex(/^([6-9]\d{9})$/),
+    otp: z.string().regex(/^\d{6}$/),
+    password: z
+      .string()
+      .min(8)
+      .regex(/^(?=.*[A-Z])(?=.*\d).+$/),
+  });
+  const parsed = schema.safeParse(request.body);
+  if (!parsed.success) {
+    response.status(400).json({
+      error: {
+        code: 'INVALID_REQUEST',
+        message: 'Provide a valid mobile number, OTP and password.',
+      },
+    });
+    return;
+  }
+
+  try {
+    const verified = await verifyOtp(
+      parsed.data.mobileNumber,
+      parsed.data.otp,
+    );
+    if (!verified) {
+      response.status(401).json({
+        error: { code: 'INVALID_OTP', message: 'The OTP is invalid or expired.' },
+      });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { mobileNumber: parsed.data.mobileNumber },
+    });
+    if (!user) {
+      response.status(404).json({
+        error: { code: 'USER_NOT_FOUND', message: 'Account was not found.' },
+      });
+      return;
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await bcrypt.hash(parsed.data.password, 12) },
+    });
+
+    response.json({ reset: true });
+  } catch (error) {
+    next(error);
+  }
 });
 
 authRouter.post('/login', async (request, response, next) => {

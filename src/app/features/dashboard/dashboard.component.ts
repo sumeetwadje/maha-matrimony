@@ -1,4 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import {
   Component,
   PLATFORM_ID,
@@ -6,8 +7,10 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { ProfileService } from '../../core/services/profile.service';
+import { API_BASE_URL } from '../../core/config/api.config';
 import {
   AppLanguage,
   LanguageService,
@@ -71,14 +74,22 @@ export class DashboardComponent {
   private readonly router = inject(Router);
   private readonly profileService = inject(ProfileService);
   private readonly languageService = inject(LanguageService);
+  private readonly http = inject(HttpClient);
 
   readonly language = this.languageService.language;
   readonly mobileMenuOpen = signal(false);
-  readonly profileStrength = 72;
+  readonly profile = signal<RegisteredProfile | null>(null);
+  readonly profileStrength = signal(72);
+  readonly profileName = signal('Member');
+  readonly memberSince = signal('');
 
   readonly matches = this.profileService
     .getRecommendedProfiles('Groom')
     .slice(0, 3);
+
+  constructor() {
+    void this.loadProfile();
+  }
 
   t(key: TranslationKey): string {
     return this.languageService.translate(`dashboard.${key}`);
@@ -99,4 +110,103 @@ export class DashboardComponent {
     }
     void this.router.navigate(['/auth/login']);
   }
+
+  private async loadProfile(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    const profileId =
+      sessionStorage.getItem('varmala-profile-id') ??
+      localStorage.getItem('varmala-profile-id');
+
+    try {
+      const profile = profileId
+        ? await firstValueFrom(
+            this.http.get<RegisteredProfile>(
+              `${API_BASE_URL}/profiles/${profileId}`,
+            ),
+          )
+        : await this.loadProfileByUser();
+      if (!profile) {
+        return;
+      }
+      this.profile.set(profile);
+      this.profileName.set(profile.name);
+      this.memberSince.set(
+        new Date(profile.createdAt).toLocaleDateString('en-IN', {
+          month: 'short',
+          year: 'numeric',
+        }),
+      );
+      this.profileStrength.set(this.calculateProfileStrength(profile));
+    } catch {
+      this.profile.set(null);
+    }
+  }
+
+  private async loadProfileByUser(): Promise<RegisteredProfile | null> {
+    const storedAuth =
+      sessionStorage.getItem('varmala-auth') ??
+      localStorage.getItem('varmala-auth');
+    if (!storedAuth) {
+      return null;
+    }
+
+    try {
+      const auth = JSON.parse(storedAuth) as { memberId?: string };
+      if (!auth.memberId) {
+        return null;
+      }
+      return await firstValueFrom(
+        this.http.get<RegisteredProfile>(
+          `${API_BASE_URL}/profiles/by-user/${auth.memberId}`,
+        ),
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  private calculateProfileStrength(profile: RegisteredProfile): number {
+    const fields = [
+      profile.name,
+      profile.dateOfBirth,
+      profile.gender,
+      profile.maritalStatus,
+      profile.communityId,
+      profile.currentCity,
+      profile.state,
+      profile.qualification,
+      profile.occupation,
+      profile.familyType,
+      profile.diet,
+      profile.rashi,
+      profile.minAge,
+      profile.maxAge,
+    ];
+    const completed = fields.filter((value) =>
+      value !== null && value !== undefined && value !== '',
+    ).length;
+    return Math.round((completed / fields.length) * 100);
+  }
+}
+
+interface RegisteredProfile {
+  id: string;
+  name: string;
+  dateOfBirth: string;
+  gender: string;
+  maritalStatus: string;
+  communityId: string;
+  currentCity: string;
+  state: string;
+  qualification: string;
+  occupation: string;
+  familyType: string | null;
+  diet: string | null;
+  rashi: string | null;
+  minAge: number | null;
+  maxAge: number | null;
+  createdAt: string;
 }

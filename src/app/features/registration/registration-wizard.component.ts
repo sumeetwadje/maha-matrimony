@@ -305,6 +305,7 @@ export class RegistrationWizardComponent {
     try {
       const result = await this.registration.submitRegistration(this.buildDraft());
       this.registrationId.set(result.registrationId);
+      window.sessionStorage.setItem('varmala-profile-id', result.registrationId);
     } finally {
       this.submitting.set(false);
     }
@@ -366,6 +367,7 @@ export class RegistrationWizardComponent {
         mobileNumber: value.account.mobileNumber,
         email: value.account.email,
         otpVerified: this.otpVerified(),
+        otp: value.account.otp,
       },
       profileType: value.profileType,
       basic: value.basic,

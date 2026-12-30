@@ -1,47 +1,54 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+
+import { API_BASE_URL } from '../config/api.config';
 
 export interface ForgotPasswordApiContract {
   sendOtp(mobileNumber: string): Promise<{ expiresInSeconds: number }>;
   verifyOtp(mobileNumber: string, otp: string): Promise<{ verified: boolean }>;
   resetPassword(
     mobileNumber: string,
+    otp: string,
     password: string,
   ): Promise<{ reset: boolean }>;
 }
 
 @Injectable({ providedIn: 'root' })
 export class ForgotPasswordService implements ForgotPasswordApiContract {
+  private readonly http = inject(HttpClient);
+
   async sendOtp(mobileNumber: string): Promise<{ expiresInSeconds: number }> {
-    await this.delay(450);
-    if (!/^([6-9]\d{9})$/.test(mobileNumber)) {
-      throw new Error('INVALID_MOBILE');
-    }
-    return { expiresInSeconds: 300 };
+    return firstValueFrom(
+      this.http.post<{ expiresInSeconds: number }>(
+        `${API_BASE_URL}/auth/otp/send`,
+        { mobileNumber },
+      ),
+    );
   }
 
   async verifyOtp(
     mobileNumber: string,
     otp: string,
   ): Promise<{ verified: boolean }> {
-    await this.delay(450);
-    if (!mobileNumber || otp !== '123456') {
-      throw new Error('INVALID_OTP');
-    }
-    return { verified: true };
+    return firstValueFrom(
+      this.http.post<{ verified: boolean }>(
+        `${API_BASE_URL}/auth/otp/verify`,
+        { mobileNumber, otp },
+      ),
+    );
   }
 
   async resetPassword(
     mobileNumber: string,
+    otp: string,
     password: string,
   ): Promise<{ reset: boolean }> {
-    await this.delay(550);
-    if (!mobileNumber || password.length < 8) {
-      throw new Error('INVALID_PASSWORD');
-    }
-    return { reset: true };
-  }
-
-  private delay(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, milliseconds));
+    return firstValueFrom(
+      this.http.post<{ reset: boolean }>(
+        `${API_BASE_URL}/auth/password/reset`,
+        { mobileNumber, otp, password },
+      ),
+    );
   }
 }

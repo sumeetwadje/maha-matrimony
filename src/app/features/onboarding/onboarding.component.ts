@@ -221,7 +221,12 @@ export class OnboardingComponent {
 
     this.submitting.set(true);
     try {
+      const profileId = window.sessionStorage.getItem('varmala-profile-id');
+      if (!profileId) {
+        throw new Error('PROFILE_ID_MISSING');
+      }
       const result = await this.onboardingService.completeOnboarding(
+        profileId,
         this.buildDraft(),
       );
       this.profileId.set(result.profileId);

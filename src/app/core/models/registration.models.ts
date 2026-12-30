@@ -15,6 +15,7 @@ export interface RegistrationDraft {
     mobileNumber: string;
     email: string;
     otpVerified: boolean;
+    otp: string;
   };
   profileType: ProfileType | '';
   basic: {
