@@ -1,9 +1,92 @@
 import { Router } from 'express';
+import multer from 'multer';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
 import { prisma } from '../lib/prisma.js';
+import { requireAuth } from '../middleware/auth.middleware.js';
 
 export const onboardingRouter = Router();
+
+const uploadDirectory = path.resolve(process.cwd(), 'uploads');
+await fs.mkdir(uploadDirectory, { recursive: true });
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: uploadDirectory,
+    filename: (_request, file, callback) => {
+      const extension = path.extname(file.originalname).toLowerCase();
+      callback(null, `${randomUUID()}${extension}`);
+    },
+  }),
+  limits: { fileSize: 5 * 1024 * 1024, files: 6 },
+  fileFilter: (_request, file, callback) => {
+    callback(
+      null,
+      ['image/png', 'image/jpeg'].includes(file.mimetype),
+    );
+  },
+});
+
+onboardingRouter.post(
+  '/photos/:profileId',
+  requireAuth,
+  upload.array('photos', 6),
+  async (request, response, next) => {
+    const parsed = z.string().uuid().safeParse(request.params.profileId);
+    if (!parsed.success) {
+      response.status(400).json({
+        error: { code: 'INVALID_REQUEST', message: 'Invalid profile ID.' },
+      });
+      return;
+    }
+
+    try {
+      const files = (request.files as Express.Multer.File[] | undefined) ?? [];
+      const photoUrls = files.map((file) => `/uploads/${file.filename}`);
+      await prisma.profile.update({
+        where: { id: parsed.data },
+        data: { photos: photoUrls },
+      });
+      response.json({ photos: photoUrls });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+onboardingRouter.get('/draft/:profileId', requireAuth, async (request, response, next) => {
+  const parsed = z.string().uuid().safeParse(request.params.profileId);
+  if (!parsed.success) {
+    response.status(400).json({ error: { code: 'INVALID_REQUEST', message: 'Invalid profile ID.' } });
+    return;
+  }
+  try {
+    const draft = await prisma.onboardingDraft.findUnique({ where: { profileId: parsed.data } });
+    response.json(draft?.data ?? null);
+  } catch (error) {
+    next(error);
+  }
+});
+
+onboardingRouter.put('/draft/:profileId', requireAuth, async (request, response, next) => {
+  const parsed = z.string().uuid().safeParse(request.params.profileId);
+  if (!parsed.success) {
+    response.status(400).json({ error: { code: 'INVALID_REQUEST', message: 'Invalid profile ID.' } });
+    return;
+  }
+  try {
+    await prisma.onboardingDraft.upsert({
+      where: { profileId: parsed.data },
+      update: { data: request.body },
+      create: { profileId: parsed.data, data: request.body },
+    });
+    response.json({ savedAt: new Date().toISOString() });
+  } catch (error) {
+    next(error);
+  }
+});
 
 const onboardingSchema = z.object({
   profileId: z.string().uuid(),
@@ -40,7 +123,7 @@ const onboardingSchema = z.object({
   }),
 });
 
-onboardingRouter.post('/', async (request, response, next) => {
+onboardingRouter.post('/', requireAuth, async (request, response, next) => {
   const parsed = onboardingSchema.safeParse(request.body);
   if (!parsed.success) {
     response.status(400).json({

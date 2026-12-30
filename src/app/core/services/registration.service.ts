@@ -61,17 +61,39 @@ export class RegistrationService implements RegistrationApiContract {
   }
 
   async saveDraft(draft: RegistrationDraft): Promise<{ savedAt: string }> {
-    if (this.isBrowser()) {
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    }
-    return { savedAt: new Date().toISOString() };
+    return firstValueFrom(
+      this.http.put<{ savedAt: string }>(
+        `${API_BASE_URL}/registrations/draft/${draft.account.mobileNumber}`,
+        draft,
+      ),
+    );
+  }
+
+  async getDraftFromServer(
+    mobileNumber: string,
+  ): Promise<RegistrationDraft | null> {
+    return firstValueFrom(
+      this.http.get<RegistrationDraft | null>(
+        `${API_BASE_URL}/registrations/draft/${mobileNumber}`,
+      ),
+    );
   }
 
   async submitRegistration(
     draft: RegistrationDraft,
-  ): Promise<{ registrationId: string }> {
+  ): Promise<{
+    registrationId: string;
+    accessToken: string;
+    memberId: string;
+    role: 'member';
+  }> {
     const response = await firstValueFrom(
-      this.http.post<{ registrationId: string }>(
+      this.http.post<{
+        registrationId: string;
+        accessToken: string;
+        memberId: string;
+        role: 'member';
+      }>(
         `${API_BASE_URL}/registrations`,
         draft,
       ),

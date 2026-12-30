@@ -24,6 +24,7 @@ model User {
   mobileNumber String   @unique
   email        String?  @unique
   passwordHash String?
+  tokenVersion Int      @default(0)
   role         UserRole @default(MEMBER)
   profile      Profile?
   auditLogs    AuditLog[]
@@ -106,6 +107,20 @@ model OtpVerification {
   createdAt    DateTime @default(now())
 
   @@index([mobileNumber, createdAt])
+}
+
+model RegistrationDraft {
+  mobileNumber String   @id
+  data         Json
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+}
+
+model OnboardingDraft {
+  profileId String   @id @db.Uuid
+  data      Json
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
 }
 
 model AuditLog {

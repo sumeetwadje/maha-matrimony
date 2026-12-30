@@ -10,6 +10,7 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ProfileService } from '../../core/services/profile.service';
+import { LoginService } from '../../core/auth/login.service';
 import { API_BASE_URL } from '../../core/config/api.config';
 import {
   AppLanguage,
@@ -75,6 +76,7 @@ export class DashboardComponent {
   private readonly profileService = inject(ProfileService);
   private readonly languageService = inject(LanguageService);
   private readonly http = inject(HttpClient);
+  private readonly loginService = inject(LoginService);
 
   readonly language = this.languageService.language;
   readonly mobileMenuOpen = signal(false);
@@ -82,6 +84,7 @@ export class DashboardComponent {
   readonly profileStrength = signal(72);
   readonly profileName = signal('Member');
   readonly memberSince = signal('');
+  readonly profilePhotos = signal<string[]>([]);
 
   readonly matches = this.profileService
     .getRecommendedProfiles('Groom')
@@ -103,10 +106,14 @@ export class DashboardComponent {
     this.mobileMenuOpen.update((open) => !open);
   }
 
-  logout(): void {
+  async logout(): Promise<void> {
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.removeItem('varmala-auth');
-      sessionStorage.removeItem('varmala-auth');
+      try {
+        await this.loginService.logout();
+      } finally {
+        localStorage.removeItem('varmala-auth');
+        sessionStorage.removeItem('varmala-auth');
+      }
     }
     void this.router.navigate(['/auth/login']);
   }
@@ -133,6 +140,7 @@ export class DashboardComponent {
       }
       this.profile.set(profile);
       this.profileName.set(profile.name);
+      this.profilePhotos.set(profile.photos ?? []);
       this.memberSince.set(
         new Date(profile.createdAt).toLocaleDateString('en-IN', {
           month: 'short',
@@ -209,4 +217,5 @@ interface RegisteredProfile {
   minAge: number | null;
   maxAge: number | null;
   createdAt: string;
+  photos?: string[];
 }

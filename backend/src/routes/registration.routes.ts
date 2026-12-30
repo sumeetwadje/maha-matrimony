@@ -1,10 +1,46 @@
 import { Router } from 'express';
+import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 
 import { prisma } from '../lib/prisma.js';
 import { verifyOtp } from '../services/otp.service.js';
+import { env } from '../config/env.js';
 
 export const registrationRouter = Router();
+
+registrationRouter.get('/draft/:mobileNumber', async (request, response, next) => {
+  const parsed = z.string().regex(/^([6-9]\d{9})$/).safeParse(request.params.mobileNumber);
+  if (!parsed.success) {
+    response.status(400).json({ error: { code: 'INVALID_REQUEST', message: 'Invalid mobile number.' } });
+    return;
+  }
+  try {
+    const draft = await prisma.registrationDraft.findUnique({
+      where: { mobileNumber: parsed.data },
+    });
+    response.json(draft?.data ?? null);
+  } catch (error) {
+    next(error);
+  }
+});
+
+registrationRouter.put('/draft/:mobileNumber', async (request, response, next) => {
+  const parsedMobile = z.string().regex(/^([6-9]\d{9})$/).safeParse(request.params.mobileNumber);
+  if (!parsedMobile.success) {
+    response.status(400).json({ error: { code: 'INVALID_REQUEST', message: 'Invalid mobile number.' } });
+    return;
+  }
+  try {
+    await prisma.registrationDraft.upsert({
+      where: { mobileNumber: parsedMobile.data },
+      update: { data: request.body },
+      create: { mobileNumber: parsedMobile.data, data: request.body },
+    });
+    response.json({ savedAt: new Date().toISOString() });
+  } catch (error) {
+    next(error);
+  }
+});
 
 const draftSchema = z.object({
   currentStep: z.number(),
@@ -130,10 +166,20 @@ registrationRouter.post('/', async (request, response, next) => {
           annualIncome: draft.career.annualIncome || null,
         },
       });
-      return profile;
+      return { profile, user };
     });
 
-    response.status(201).json({ registrationId: result.id });
+    const accessToken = jwt.sign(
+      { sub: result.user.id, role: 'member', tokenVersion: result.user.tokenVersion },
+      env.JWT_SECRET,
+      { expiresIn: '7d' },
+    );
+    response.status(201).json({
+      registrationId: result.profile.id,
+      accessToken,
+      memberId: result.user.id,
+      role: 'member',
+    });
   } catch (error) {
     next(error);
   }

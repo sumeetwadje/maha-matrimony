@@ -336,13 +336,22 @@
             </section>
             <section>
               <h3>Account</h3>
-              <label
-                ><span>Mobile number</span><input type="tel" value="8806897405"
-              /></label>
-              <label
-                ><span>Email address</span
-                ><input type="email" value="member@example.com"
-              /></label>
+              <label>
+                <span>Display name</span>
+                <input
+                  type="text"
+                  [value]="settingsName()"
+                  (input)="setSettingsName($any($event.target).value)"
+                />
+              </label>
+              <label>
+                <span>Email address</span>
+                <input
+                  type="email"
+                  [value]="settingsEmail()"
+                  (input)="setSettingsEmail($any($event.target).value)"
+                />
+              </label>
               <button type="button" (click)="saveSettings()">
                 Save settings
               </button>

@@ -22,6 +22,7 @@ export interface LoginResponse {
 export interface LoginApiContract {
   login(request: LoginRequest): Promise<LoginResponse>;
   sendOtp(mobileNumber: string): Promise<{ expiresInSeconds: number }>;
+  logout(): Promise<{ logout: boolean }>;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -30,19 +31,17 @@ export class LoginService implements LoginApiContract {
   private readonly http = inject(HttpClient);
 
   async login(request: LoginRequest): Promise<LoginResponse> {
-    const response =
-      request.otp !== undefined
-        ? await this.loginWithDemoOtp(request)
-        : await firstValueFrom(
-            this.http.post<LoginResponse>(
-              `${API_BASE_URL}/auth/login`,
-              {
-                mobileNumber: request.mobileNumber,
-                password: request.password,
-                accountType: request.accountType,
-              },
-            ),
-          );
+    const response = await firstValueFrom(
+      this.http.post<LoginResponse>(
+        `${API_BASE_URL}/auth/login`,
+        {
+          mobileNumber: request.mobileNumber,
+          password: request.password,
+          otp: request.otp,
+          accountType: request.accountType,
+        },
+      ),
+    );
 
     if (isPlatformBrowser(this.platformId)) {
       const storage = request.rememberMe ? localStorage : sessionStorage;
@@ -52,33 +51,26 @@ export class LoginService implements LoginApiContract {
     return response;
   }
 
-  private async loginWithDemoOtp(
-    request: LoginRequest,
-  ): Promise<LoginResponse> {
-    await this.delay(550);
-    if (
-      request.accountType !== 'member' ||
-      request.otp !== '123456'
-    ) {
-      throw new Error('INVALID_CREDENTIALS');
-    }
-
-    return {
-      accessToken: 'demo-access-token',
-      memberId: 'demo-member',
-      role: 'member',
-    };
-  }
-
   async sendOtp(mobileNumber: string): Promise<{ expiresInSeconds: number }> {
-    await this.delay(450);
-    if (!/^([6-9]\d{9})$/.test(mobileNumber)) {
-      throw new Error('INVALID_MOBILE');
-    }
-    return { expiresInSeconds: 300 };
+    return firstValueFrom(
+      this.http.post<{ expiresInSeconds: number }>(
+        `${API_BASE_URL}/auth/otp/send`,
+        { mobileNumber },
+      ),
+    );
   }
 
-  private delay(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, milliseconds));
+  async logout(): Promise<{ logout: boolean }> {
+    const response = await firstValueFrom(
+      this.http.post<{ logout: boolean }>(
+        `${API_BASE_URL}/auth/logout`,
+        {},
+      ),
+    );
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('varmala-auth');
+      sessionStorage.removeItem('varmala-auth');
+    }
+    return response;
   }
 }

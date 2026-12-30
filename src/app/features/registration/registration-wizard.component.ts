@@ -190,6 +190,7 @@ export class RegistrationWizardComponent {
 
   constructor() {
     this.restoreDraft();
+    void this.restoreServerDraft();
     this.formSubscription = this.form.valueChanges.subscribe(() => {
       this.queueDraftSave();
     });
@@ -236,8 +237,14 @@ export class RegistrationWizardComponent {
     this.otpBusy.set(true);
     this.otpError.set('');
     try {
+      const savedDraft =
+        await this.registration.getDraftFromServer(mobileControl.value);
+      if (savedDraft) {
+        this.applyDraft(savedDraft);
+      }
       await this.registration.sendOtp(mobileControl.value);
       this.otpSent.set(true);
+      await this.saveDraftNow();
     } catch {
       this.otpError.set(this.t('invalidMobile'));
     } finally {
@@ -306,6 +313,14 @@ export class RegistrationWizardComponent {
       const result = await this.registration.submitRegistration(this.buildDraft());
       this.registrationId.set(result.registrationId);
       window.sessionStorage.setItem('varmala-profile-id', result.registrationId);
+      window.sessionStorage.setItem(
+        'varmala-auth',
+        JSON.stringify({
+          accessToken: result.accessToken,
+          memberId: result.memberId,
+          role: result.role,
+        }),
+      );
     } finally {
       this.submitting.set(false);
     }
@@ -340,6 +355,45 @@ export class RegistrationWizardComponent {
       return;
     }
 
+    this.languageService.setLanguage(draft.language);
+    this.currentStep.set(draft.currentStep);
+    this.otpVerified.set(draft.account.otpVerified);
+    this.otpSent.set(draft.account.otpVerified);
+    this.form.patchValue({
+      account: {
+        mobileNumber: draft.account.mobileNumber,
+        email: draft.account.email,
+        otp: draft.account.otpVerified ? '123456' : '',
+      },
+      profileType: draft.profileType,
+      basic: draft.basic,
+      community: draft.community,
+      location: draft.location,
+      career: draft.career,
+    });
+  }
+
+  private async restoreServerDraft(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    const mobileNumber =
+      this.form.controls.account.controls.mobileNumber.value;
+    if (!mobileNumber) {
+      return;
+    }
+    try {
+      const draft =
+        await this.registration.getDraftFromServer(mobileNumber);
+      if (draft) {
+        this.applyDraft(draft);
+      }
+    } catch {
+      // Keep local draft behavior as a fallback.
+    }
+  }
+
+  private applyDraft(draft: RegistrationDraft): void {
     this.languageService.setLanguage(draft.language);
     this.currentStep.set(draft.currentStep);
     this.otpVerified.set(draft.account.otpVerified);

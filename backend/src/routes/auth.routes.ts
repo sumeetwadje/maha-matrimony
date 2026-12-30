@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 
 import { login } from '../services/auth.service.js';
 import { sendOtp, verifyOtp } from '../services/otp.service.js';
 import { prisma } from '../lib/prisma.js';
+import { env } from '../config/env.js';
 
 export const authRouter = Router();
 
@@ -114,9 +116,13 @@ authRouter.post('/password/reset', async (request, response, next) => {
 authRouter.post('/login', async (request, response, next) => {
   const schema = z.object({
     mobileNumber: z.string().regex(/^([6-9]\d{9})$/),
-    password: z.string().min(6),
+    password: z.string().min(6).optional(),
+    otp: z.string().regex(/^\d{6}$/).optional(),
     accountType: z.enum(['member', 'admin']),
-  });
+  }).refine(
+    (value) => value.password !== undefined || value.otp !== undefined,
+    { message: 'Provide a password or OTP.' },
+  );
   const parsed = schema.safeParse(request.body);
 
   if (!parsed.success) {
@@ -131,6 +137,19 @@ authRouter.post('/login', async (request, response, next) => {
   }
 
   try {
+    if (parsed.data.otp !== undefined) {
+      const verified = await verifyOtp(
+        parsed.data.mobileNumber,
+        parsed.data.otp,
+      );
+      if (!verified) {
+        response.status(401).json({
+          error: { code: 'INVALID_OTP', message: 'The OTP is invalid or expired.' },
+        });
+        return;
+      }
+    }
+
     const result = await login(parsed.data);
     if (!result) {
       response.status(401).json({
@@ -143,6 +162,37 @@ authRouter.post('/login', async (request, response, next) => {
     }
 
     response.json(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+authRouter.post('/logout', async (request, response, next) => {
+  const authorization = request.headers.authorization;
+  if (!authorization?.startsWith('Bearer ')) {
+    response.status(401).json({
+      error: { code: 'UNAUTHORIZED', message: 'Authentication required.' },
+    });
+    return;
+  }
+
+  try {
+    const token = authorization.slice('Bearer '.length);
+    const payload = jwt.verify(token, env.JWT_SECRET) as {
+      sub?: string;
+    };
+    if (!payload.sub) {
+      response.status(401).json({
+        error: { code: 'UNAUTHORIZED', message: 'Invalid token.' },
+      });
+      return;
+    }
+
+    await prisma.user.update({
+      where: { id: payload.sub },
+      data: { tokenVersion: { increment: 1 } },
+    });
+    response.json({ logout: true });
   } catch (error) {
     next(error);
   }

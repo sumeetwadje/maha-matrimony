@@ -38,6 +38,8 @@ export interface OnboardingDraft {
 
 export interface OnboardingApiContract {
   saveDraft(draft: OnboardingDraft): Promise<{ savedAt: string }>;
+  getDraftFromServer(profileId: string): Promise<OnboardingDraft | null>;
+  uploadPhotos(profileId: string, photos: File[]): Promise<{ photos: string[] }>;
   completeOnboarding(
     profileId: string,
     draft: OnboardingDraft,

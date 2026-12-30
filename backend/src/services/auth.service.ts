@@ -6,7 +6,8 @@ import { prisma } from '../lib/prisma.js';
 
 export interface LoginInput {
   mobileNumber: string;
-  password: string;
+  password?: string;
+  otp?: string;
   accountType: 'member' | 'admin';
 }
 
@@ -22,9 +23,16 @@ export async function login(input: LoginInput): Promise<LoginResult | null> {
     where: { mobileNumber: input.mobileNumber },
   });
 
-  if (
-    !user ||
-    user.role !== expectedRole ||
+  if (!user || user.role !== expectedRole) {
+    return null;
+  }
+
+  if (input.otp !== undefined) {
+    if (input.accountType !== 'member') {
+      return null;
+    }
+  } else if (
+    !input.password ||
     !user.passwordHash ||
     !(await bcrypt.compare(input.password, user.passwordHash))
   ) {
@@ -33,7 +41,7 @@ export async function login(input: LoginInput): Promise<LoginResult | null> {
 
   const role = user.role === 'ADMIN' ? 'admin' : 'member';
   const accessToken = jwt.sign(
-    { sub: user.id, role },
+    { sub: user.id, role, tokenVersion: user.tokenVersion },
     env.JWT_SECRET,
     { expiresIn: '7d' },
   );

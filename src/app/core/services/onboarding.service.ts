@@ -35,10 +35,42 @@ export class OnboardingService implements OnboardingApiContract {
   }
 
   async saveDraft(draft: OnboardingDraft): Promise<{ savedAt: string }> {
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    const profileId = isPlatformBrowser(this.platformId)
+      ? sessionStorage.getItem('varmala-profile-id')
+      : null;
+    if (!profileId) {
+      throw new Error('PROFILE_ID_MISSING');
     }
-    return { savedAt: new Date().toISOString() };
+    return firstValueFrom(
+      this.http.put<{ savedAt: string }>(
+        `${API_BASE_URL}/onboarding/draft/${profileId}`,
+        draft,
+      ),
+    );
+  }
+
+  async getDraftFromServer(
+    profileId: string,
+  ): Promise<OnboardingDraft | null> {
+    return firstValueFrom(
+      this.http.get<OnboardingDraft | null>(
+        `${API_BASE_URL}/onboarding/draft/${profileId}`,
+      ),
+    );
+  }
+
+  async uploadPhotos(
+    profileId: string,
+    photos: File[],
+  ): Promise<{ photos: string[] }> {
+    const formData = new FormData();
+    photos.forEach((photo) => formData.append('photos', photo));
+    return firstValueFrom(
+      this.http.post<{ photos: string[] }>(
+        `${API_BASE_URL}/onboarding/photos/${profileId}`,
+        formData,
+      ),
+    );
   }
 
   async completeOnboarding(

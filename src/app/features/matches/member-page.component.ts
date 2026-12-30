@@ -1,10 +1,14 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { MemberProfile } from '../../core/models/profile.models';
 import { MembershipPlan, MembershipService } from '../../core/services/membership.service';
 import { ProfileActionService } from '../../core/services/profile-action.service';
 import { ProfileService } from '../../core/services/profile.service';
+import { API_BASE_URL } from '../../core/config/api.config';
 
 type MemberPage =
   | 'recommended-matches'
@@ -28,6 +32,8 @@ export class MemberPageComponent {
   private readonly profileService = inject(ProfileService);
   private readonly profileActions = inject(ProfileActionService);
   private readonly membership = inject(MembershipService);
+  private readonly http = inject(HttpClient);
+  private readonly platformId = inject(PLATFORM_ID);
 
   readonly page = signal<MemberPage>(
     (this.route.snapshot.data['page'] as MemberPage) ??
@@ -39,6 +45,8 @@ export class MemberPageComponent {
   readonly selectedConversation = signal('Rahul');
   readonly selectedPlan = this.membership.selectedPlan;
   readonly settingsSaved = signal(false);
+  readonly settingsName = signal('');
+  readonly settingsEmail = signal('');
 
   readonly titles: Record<MemberPage, { title: string; subtitle: string }> = {
     'recommended-matches': {
@@ -75,6 +83,10 @@ export class MemberPageComponent {
     },
   };
 
+  constructor() {
+    void this.loadSettings();
+  }
+
   get title(): string {
     return this.titles[this.page()].title;
   }
@@ -107,7 +119,51 @@ export class MemberPageComponent {
     this.membership.selectPlan(plan);
   }
 
-  saveSettings(): void {
+  async saveSettings(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    const profileId = sessionStorage.getItem('varmala-profile-id');
+    if (!profileId) {
+      return;
+    }
+    await firstValueFrom(
+      this.http.patch(`${API_BASE_URL}/profiles/${profileId}`, {
+        name: this.settingsName(),
+        email: this.settingsEmail() || null,
+      }),
+    );
     this.settingsSaved.set(true);
+  }
+
+  setSettingsName(value: string): void {
+    this.settingsName.set(value);
+  }
+
+  setSettingsEmail(value: string): void {
+    this.settingsEmail.set(value);
+  }
+
+  private async loadSettings(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    const profileId = sessionStorage.getItem('varmala-profile-id');
+    if (!profileId) {
+      return;
+    }
+    try {
+      const profile = await firstValueFrom(
+        this.http.get<{
+          name: string;
+          user: { email: string | null };
+          photos: string[];
+        }>(`${API_BASE_URL}/profiles/${profileId}`),
+      );
+      this.settingsName.set(profile.name);
+      this.settingsEmail.set(profile.user.email ?? '');
+    } catch {
+      // Keep settings fields empty when profile lookup is unavailable.
+    }
   }
 }

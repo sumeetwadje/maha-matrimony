@@ -113,6 +113,7 @@ export class OnboardingComponent {
   readonly profileId = signal('');
   readonly photoPreviews = signal<string[]>([]);
   readonly photoError = signal('');
+  private photoFiles: File[] = [];
 
   readonly steps = [
     'family',
@@ -162,6 +163,7 @@ export class OnboardingComponent {
 
   constructor() {
     this.restoreDraft();
+    void this.restoreServerDraft();
     this.form.valueChanges.subscribe(() => this.queueDraftSave());
   }
 
@@ -225,6 +227,9 @@ export class OnboardingComponent {
       if (!profileId) {
         throw new Error('PROFILE_ID_MISSING');
       }
+      if (this.photoFiles.length > 0) {
+        await this.onboardingService.uploadPhotos(profileId, this.photoFiles);
+      }
       const result = await this.onboardingService.completeOnboarding(
         profileId,
         this.buildDraft(),
@@ -267,6 +272,7 @@ export class OnboardingComponent {
       };
       reader.readAsDataURL(file);
     });
+    this.photoFiles = [...this.photoFiles, ...files];
 
     this.form.controls.photos.controls.fileNames.setValue([
       ...this.form.controls.photos.controls.fileNames.value,
@@ -277,6 +283,9 @@ export class OnboardingComponent {
   removePhoto(index: number): void {
     this.photoPreviews.update((previews) =>
       previews.filter((_, currentIndex) => currentIndex !== index),
+    );
+    this.photoFiles = this.photoFiles.filter(
+      (_, currentIndex) => currentIndex !== index,
     );
     this.form.controls.photos.controls.fileNames.setValue(
       this.form.controls.photos.controls.fileNames.value.filter(
@@ -323,6 +332,34 @@ export class OnboardingComponent {
       horoscope: draft.horoscope,
       preferences: draft.preferences,
     });
+  }
+
+  private async restoreServerDraft(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    const profileId = sessionStorage.getItem('varmala-profile-id');
+    if (!profileId) {
+      return;
+    }
+    try {
+      const draft =
+        await this.onboardingService.getDraftFromServer(profileId);
+      if (!draft) {
+        return;
+      }
+      this.languageService.setLanguage(draft.language);
+      this.currentStep.set(draft.currentStep);
+      this.form.patchValue({
+        family: draft.family,
+        photos: draft.photos,
+        lifestyle: draft.lifestyle,
+        horoscope: draft.horoscope,
+        preferences: draft.preferences,
+      });
+    } catch {
+      // Keep the local draft fallback when the server draft is unavailable.
+    }
   }
 
   private buildDraft(): OnboardingDraft {
