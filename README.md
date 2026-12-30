@@ -35,6 +35,37 @@ docker compose -f backend/docker-compose.yml up --build
 
 The backend will run migrations, seed the admin/member accounts and listen at `http://localhost:4000/api/v1`.
 
+## Free test deployment
+
+The tested split deployment is:
+
+- Angular static frontend: Cloudflare Pages
+- Express API: Render or Railway
+- PostgreSQL: Neon
+
+The backend Docker image is deployment-ready. Configure
+`DATABASE_URL`, `CORS_ORIGIN`, `JWT_SECRET`, and the account
+credentials from `backend/.env.production.example`.
+
+Cloudflare Pages build settings:
+
+- Build command: `npm ci && npm run build`
+- Build output directory: `dist/maharashtra-matrimony/browser`
+- Runtime API URL: edit `public/runtime-config.js` to point to the hosted
+  backend API URL, or replace it in the Pages deployment output.
+
+The backend must expose `/api/v1/health` and receive a PostgreSQL URL with
+SSL enabled. Run Prisma migrations before starting:
+
+```powershell
+npx prisma migrate deploy
+npm run prisma:seed
+npm start
+```
+
+For test deployments, the seed creates the four test member accounts and
+the demo member account. Replace the credentials before broader use.
+
 For local backend setup:
 
 ```powershell
