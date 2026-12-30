@@ -54,3 +54,17 @@ export async function requireAuth(
     });
   }
 }
+
+export function requireAdmin(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+): void {
+  if (request.auth?.role !== 'admin') {
+    response.status(403).json({
+      error: { code: 'FORBIDDEN', message: 'Administrator access required.' },
+    });
+    return;
+  }
+  next();
+}

@@ -123,6 +123,44 @@ model OnboardingDraft {
   createdAt DateTime @default(now())
 }
 
+model ProfileAction {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorId     String   @db.Uuid
+  targetId    String   @db.Uuid
+  type        String
+  createdAt   DateTime @default(now())
+
+  @@unique([actorId, targetId, type])
+  @@index([actorId, type])
+  @@index([targetId, type])
+}
+
+model Conversation {
+  id          String    @id @default(uuid()) @db.Uuid
+  participant1Id String @db.Uuid
+  participant2Id String @db.Uuid
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  messages    Message[]
+
+  @@unique([participant1Id, participant2Id])
+  @@index([participant1Id, updatedAt])
+  @@index([participant2Id, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @db.Uuid
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderProfileId String      @db.Uuid
+  body           String
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([senderProfileId, createdAt])
+}
+
 model AuditLog {
   id        String   @id @default(uuid()) @db.Uuid
   actorId   String?  @db.Uuid
@@ -135,4 +173,14 @@ model AuditLog {
 
   @@index([actorId, createdAt])
   @@index([entity, entityId])
+}
+
+model ProfileVerification {
+  id        String   @id @default(uuid()) @db.Uuid
+  profileId String   @unique @db.Uuid
+  status    String   @default("PENDING")
+  reviewedAt DateTime?
+  reviewedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

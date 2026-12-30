@@ -189,16 +189,16 @@
         @case ("messaging") {
           <div class="messages-layout">
             <aside>
-              @for (name of ["Rahul", "Sanket", "Rohan"]; track name) {
+              @for (conversation of conversations(); track conversation.id) {
                 <button
                   type="button"
-                  [class.active]="selectedConversation() === name"
-                  (click)="selectConversation(name)"
+                  [class.active]="selectedConversation() === conversation.participant?.name"
+                  (click)="selectConversation(conversation.participant?.name ?? 'Conversation')"
                 >
-                  <span>{{ name.charAt(0) }}</span>
+                  <span>{{ conversation.participant?.name?.charAt(0) ?? '?' }}</span>
                   <div>
-                    <strong>{{ name }}</strong
-                    ><small>Last message · 2h ago</small>
+                    <strong>{{ conversation.participant?.name ?? 'Conversation' }}</strong
+                    ><small>{{ conversation.lastMessage?.body ?? 'Start a conversation' }}</small>
                   </div>
                 </button>
               }
@@ -209,18 +209,24 @@
                 ><small>Active now</small>
               </div>
               <div class="conversation">
-                <p class="received">Namaste. Your profile looks interesting.</p>
-                <p class="sent">
-                  Namaste. Thank you. I would be happy to connect.
-                </p>
-                <p class="received">
-                  Please share a convenient time to speak with our families.
-                </p>
+                @for (message of messages(); track message.id) {
+                  <p
+                    [class.sent]="message.senderProfileId === profileId()"
+                    [class.received]="message.senderProfileId !== profileId()"
+                  >
+                    {{ message.body }}
+                  </p>
+                }
               </div>
               <form
-                (submit)="$event.preventDefault(); setStatus('Message sent.')"
+                (submit)="$event.preventDefault(); sendMessage()"
               >
-                <input type="text" placeholder="Type a message..." />
+                <input
+                  type="text"
+                  [value]="messageText()"
+                  (input)="setMessageText($any($event.target).value)"
+                  placeholder="Type a message..."
+                />
                 <button type="submit">Send</button>
               </form>
             </section>

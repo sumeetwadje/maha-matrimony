@@ -20,6 +20,27 @@ type MemberPage =
   | 'membership'
   | 'settings';
 
+interface Conversation {
+  id: string;
+  participant?: {
+    id: string;
+    name: string;
+    photos: string[];
+  };
+  lastMessage?: {
+    body: string;
+  } | null;
+}
+
+interface Message {
+  id: string;
+  conversationId: string;
+  senderProfileId: string;
+  body: string;
+  readAt: string | null;
+  createdAt: string;
+}
+
 @Component({
   selector: 'app-member-page',
   standalone: true,
@@ -47,6 +68,14 @@ export class MemberPageComponent {
   readonly settingsSaved = signal(false);
   readonly settingsName = signal('');
   readonly settingsEmail = signal('');
+  readonly conversations = signal<Conversation[]>([]);
+  readonly messages = signal<Message[]>([]);
+  readonly messageText = signal('');
+  readonly profileId = signal(
+    isPlatformBrowser(this.platformId)
+      ? sessionStorage.getItem('varmala-profile-id') ?? ''
+      : '',
+  );
 
   readonly titles: Record<MemberPage, { title: string; subtitle: string }> = {
     'recommended-matches': {
@@ -85,6 +114,7 @@ export class MemberPageComponent {
 
   constructor() {
     void this.loadSettings();
+    void this.loadConversations();
   }
 
   get title(): string {
@@ -111,8 +141,74 @@ export class MemberPageComponent {
     this.statusMessage.set(message);
   }
 
-  selectConversation(name: string): void {
+  async selectConversation(name: string): Promise<void> {
+    const conversation = this.conversations().find(
+      (item) => item.participant?.name === name,
+    );
+    if (!conversation) {
+      this.selectedConversation.set(name);
+      return;
+    }
     this.selectedConversation.set(name);
+    await this.loadMessages(conversation.id);
+  }
+
+  async sendMessage(): Promise<void> {
+    const body = this.messageText().trim();
+    const conversation = this.conversations().find(
+      (item) => item.participant?.name === this.selectedConversation(),
+    );
+    if (!body || !conversation) {
+      return;
+    }
+    const message = await firstValueFrom(
+      this.http.post<Message>(
+        `${API_BASE_URL}/messaging/conversations/${conversation.id}/messages`,
+        { body },
+      ),
+    );
+    this.messages.update((items) => [...items, message]);
+    this.messageText.set('');
+  }
+
+  setMessageText(value: string): void {
+    this.messageText.set(value);
+  }
+
+  async loadConversations(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    try {
+      const conversations = await firstValueFrom(
+        this.http.get<Conversation[]>(
+          `${API_BASE_URL}/messaging/conversations`,
+        ),
+      );
+      this.conversations.set(conversations);
+      if (conversations.length > 0) {
+        this.selectedConversation.set(
+          conversations[0].participant?.name ?? 'Conversation',
+        );
+        await this.loadMessages(conversations[0].id);
+      }
+    } catch {
+      this.conversations.set([]);
+    }
+  }
+
+  private async loadMessages(conversationId: string): Promise<void> {
+    try {
+      this.messages.set(
+        await firstValueFrom(
+          this.http.get<Message[]>(
+            `${API_BASE_URL}/messaging/conversations/${conversationId}/messages`,
+          ),
+        ),
+      );
+    } catch {
+      this.messages.set([]);
+    }
   }
 
   selectPlan(plan: MembershipPlan): void {

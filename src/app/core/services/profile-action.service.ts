@@ -1,5 +1,9 @@
 import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+
+import { API_BASE_URL } from '../config/api.config';
 
 const ACTIONS_KEY = 'varmala-profile-actions';
 
@@ -20,36 +24,88 @@ const EMPTY_STATE: ProfileActionState = {
 @Injectable({ providedIn: 'root' })
 export class ProfileActionService {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly http = inject(HttpClient);
   readonly state = signal<ProfileActionState>(this.loadState());
 
   expressInterest(profileId: string): void {
-    this.updateState((state) => ({
-      ...state,
-      interestsSent: this.withUnique(state.interestsSent, profileId),
-    }));
+    void this.applyAction(profileId, 'interest', true);
   }
 
   toggleShortlist(profileId: string): void {
-    this.updateState((state) => ({
-      ...state,
-      shortlisted: state.shortlisted.includes(profileId)
-        ? state.shortlisted.filter((id) => id !== profileId)
-        : this.withUnique(state.shortlisted, profileId),
-    }));
+    const isShortlisted = this.isShortlisted(profileId);
+    void this.applyAction(profileId, 'shortlist', !isShortlisted);
   }
 
   report(profileId: string): void {
-    this.updateState((state) => ({
-      ...state,
-      reported: this.withUnique(state.reported, profileId),
-    }));
+    void this.applyAction(profileId, 'report', true);
   }
 
   block(profileId: string): void {
-    this.updateState((state) => ({
-      ...state,
-      blocked: this.withUnique(state.blocked, profileId),
-    }));
+    void this.applyAction(profileId, 'block', true);
+  }
+
+  async loadStateFromApi(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    try {
+      const state = await firstValueFrom(
+        this.http.get<ProfileActionState>(
+          `${API_BASE_URL}/member-actions/state`,
+        ),
+      );
+      this.state.set({ ...EMPTY_STATE, ...state });
+      localStorage.setItem(ACTIONS_KEY, JSON.stringify(this.state()));
+    } catch {
+      // Keep local state as a fallback.
+    }
+  }
+
+  private async applyAction(
+    profileId: string,
+    type: 'interest' | 'shortlist' | 'report' | 'block',
+    active: boolean,
+  ): Promise<void> {
+    const previous = this.state();
+    this.updateState((state) => {
+      const key =
+        type === 'interest'
+          ? 'interestsSent'
+          : type === 'shortlist'
+            ? 'shortlisted'
+            : type === 'report'
+              ? 'reported'
+              : 'blocked';
+      const items = state[key];
+      return {
+        ...state,
+        [key]: active
+          ? this.withUnique(items, profileId)
+          : items.filter((id) => id !== profileId),
+      };
+    });
+
+    try {
+      if (active) {
+        await firstValueFrom(
+          this.http.post(`${API_BASE_URL}/member-actions`, {
+            targetProfileId: profileId,
+            type,
+          }),
+        );
+      } else {
+        await firstValueFrom(
+          this.http.delete(
+            `${API_BASE_URL}/member-actions/${profileId}/${type}`,
+          ),
+        );
+      }
+    } catch {
+      this.state.set(previous);
+      if (isPlatformBrowser(this.platformId)) {
+        localStorage.setItem(ACTIONS_KEY, JSON.stringify(previous));
+      }
+    }
   }
 
   isInterestSent(profileId: string): boolean {

@@ -23,13 +23,15 @@ export class ProfileDetailsComponent {
   readonly actionMessage = signal('');
 
   constructor() {
+    void this.profileActions.loadStateFromApi();
     const profileId = this.route.snapshot.paramMap.get('profileId');
-    const profile = profileId
-      ? this.profileService.getProfile(profileId)
-      : undefined;
-    this.profile.set(profile);
-    if (profile) {
-      this.selectedPhoto.set(profile.photos[0]);
+    if (profileId) {
+      void this.profileService.getProfileFromApi(profileId).then((profile) => {
+        this.profile.set(profile);
+        if (profile) {
+          this.selectedPhoto.set(profile.photos[0]);
+        }
+      });
     }
   }
 
