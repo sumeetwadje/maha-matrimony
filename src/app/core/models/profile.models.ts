@@ -1,5 +1,6 @@
 export interface MemberProfile {
   id: string;
+  profileCode?: string;
   name: string;
   age: number;
   height: string;
@@ -40,10 +41,12 @@ export interface MemberProfile {
   preferences: string[];
   dateOfBirth?: string;
   registeredAt?: string;
+  createdAt?: string;
   nativeDistrict?: string;
 }
 
 export interface ProfileSearchFilters {
+  profileId: string;
   lookingFor: 'Bride' | 'Groom';
   minAge: number;
   maxAge: number;

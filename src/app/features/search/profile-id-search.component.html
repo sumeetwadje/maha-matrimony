@@ -1,0 +1,52 @@
+<header class="topbar">
+  <a class="brand" routerLink="/" aria-label="Varmala home">
+    <span class="brand-mark">व</span>
+    <span><strong>वरमाला</strong><small>Varmala</small></span>
+  </a>
+
+  <nav aria-label="Main navigation">
+    <a routerLink="/">{{ t('home') }}</a>
+    <details class="header-more header-search" id="profile-id-search-menu">
+      <summary (click)="closeHeaderMenu('profile-id-more-menu')">{{ t('search') }}</summary>
+      <div>
+        <a routerLink="/find-bride">{{ t('brideGroomSearch') }}</a>
+        <a routerLink="/profile-id-search">{{ t('profileIdSearch') }}</a>
+      </div>
+    </details>
+  </nav>
+
+  <div class="public-actions">
+    <div class="language-switch" aria-label="Language">
+      <button type="button" [class.active]="language() === 'en'" (click)="setLanguage('en')">EN</button>
+      <button type="button" [class.active]="language() === 'mr'" (click)="setLanguage('mr')">मराठी</button>
+    </div>
+    <a routerLink="/auth/login">Login</a>
+    <a routerLink="/register">Register</a>
+  </div>
+</header>
+
+<main class="profile-id-search-page">
+  <section class="lookup-card">
+    <p class="eyebrow">{{ t('profileDiscovery') }}</p>
+    <h1>{{ t('profileIdTitle') }}</h1>
+    <p>{{ t('profileIdSubtitle') }}</p>
+    <form (submit)="search(); $event.preventDefault()">
+      <label>
+        <span>{{ t('profileIdLabel') }}</span>
+        <input
+          type="text"
+          [value]="profileId()"
+          (input)="setProfileId($any($event.target).value)"
+          placeholder="VM-5CD48FD4E7"
+          autocomplete="off"
+        />
+      </label>
+      @if (errorMessage()) {
+        <p class="error" role="alert">{{ errorMessage() }}</p>
+      }
+      <button type="submit" [disabled]="searching()">
+        {{ searching() ? t('searching') : t('viewProfile') }}
+      </button>
+    </form>
+  </section>
+</main>

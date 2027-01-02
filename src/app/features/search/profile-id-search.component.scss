@@ -1,0 +1,264 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f8f4ec;
+}
+
+.profile-id-search-page {
+  min-height: calc(100vh - 82px);
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+}
+
+.topbar {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(24px, 5vw, 72px);
+  border-bottom: 1px solid #e8e0d6;
+  background: #fff;
+}
+
+.topbar nav,
+.public-actions {
+  display: flex;
+  align-items: center;
+}
+
+.topbar nav {
+  gap: 28px;
+}
+
+.topbar nav > a,
+.topbar nav summary {
+  color: #766b62;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.topbar nav summary {
+  list-style: none;
+}
+
+.topbar nav summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-search,
+.header-more {
+  position: relative;
+}
+
+.header-search summary,
+.header-more summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  line-height: 1;
+  color: #766b62;
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.header-search summary::-webkit-details-marker,
+.header-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-search > div,
+.header-more > div {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 16px);
+  right: 0;
+  width: 210px;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid #722b3a;
+  border-radius: 12px;
+  background: #722b3a;
+  box-shadow: 0 16px 40px rgba(52, 52, 52, 0.18);
+}
+
+.header-search > div {
+  right: 0;
+  left: auto;
+  width: 210px;
+}
+
+.header-search > div a,
+.header-more > div a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header-search > div a:hover,
+.header-more > div a:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.public-actions {
+  gap: 16px;
+}
+
+.language-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #e8e0d6;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.language-switch button {
+  min-width: 34px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #766b62;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.language-switch button.active {
+  background: #722b3a;
+  color: #fff;
+}
+
+.public-actions a {
+  color: #722b3a;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.public-actions a:last-child {
+  border-radius: 999px;
+  padding: 9px 15px;
+  background: #722b3a;
+  color: #fff;
+}
+
+.lookup-card {
+  width: min(520px, 100%);
+  padding: clamp(28px, 5vw, 48px);
+  border: 1px solid #e8e0d6;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(52, 52, 52, 0.08);
+  text-align: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #722b3a;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #c5a46d;
+  border-radius: 50%;
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 22px;
+}
+
+.brand strong {
+  font-family: 'Noto Serif Devanagari', serif;
+  font-size: 20px;
+}
+
+.brand small {
+  display: block;
+  color: #9a8f87;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  color: #c5a46d;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+h1 {
+  margin: 10px 0;
+  color: #722b3a;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 7vw, 48px);
+}
+
+p {
+  color: #766b62;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+  text-align: left;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  color: #4d4540;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+input {
+  height: 48px;
+  box-sizing: border-box;
+  border: 1px solid #d8c3a7;
+  border-radius: 10px;
+  padding: 0 14px;
+  color: #343434;
+  font: inherit;
+}
+
+input:focus {
+  outline: 2px solid rgba(114, 43, 58, 0.18);
+  border-color: #722b3a;
+}
+
+button {
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: #722b3a;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.error {
+  margin: 0;
+  color: #9f2f3d;
+  font-size: 11px;
+}

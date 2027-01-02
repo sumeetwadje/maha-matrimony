@@ -32,6 +32,13 @@ export const PUBLIC_ROUTES: Routes = [
     data: { lookingFor: 'Groom', publicMode: true },
   },
   {
+    path: 'profile-id-search',
+    loadComponent: () =>
+      import('../search/profile-id-search.component').then(
+        (module) => module.ProfileIdSearchComponent,
+      ),
+  },
+  {
     path: 'profiles/:profileId',
     loadComponent: () =>
       import('../profiles/profile-details.component').then(

@@ -66,6 +66,61 @@
   gap: 22px;
 }
 
+.public-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.public-nav > a,
+.public-nav summary {
+  color: #766b62;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+
+.public-nav summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-more,
+.header-search {
+  position: relative;
+}
+
+.header-more > div,
+.header-search > div {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 16px);
+  right: 0;
+  width: 210px;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid #722b3a;
+  border-radius: 12px;
+  background: #722b3a;
+  box-shadow: 0 16px 40px rgba(52, 52, 52, 0.18);
+}
+
+.header-more > div a,
+.header-search > div a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header-more > div a:hover,
+.header-search > div a:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
 .secure-label {
   color: #6f6258;
   font-size: 12px;

@@ -346,6 +346,15 @@ export class ProfileService {
     }
   }
 
+  async getPublicProfileByCode(
+    profileId: string,
+  ): Promise<MemberProfile | undefined> {
+    const profiles = await this.getPublicProfilesFromApi({
+      profileId,
+    } as Partial<ProfileSearchFilters>);
+    return profiles[0];
+  }
+
   async getProfileFromApi(id: string): Promise<MemberProfile | undefined> {
     try {
       const profile = await firstValueFrom(

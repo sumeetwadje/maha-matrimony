@@ -14,19 +14,20 @@
     }
     @if (publicMode()) {
       <nav>
-        <a routerLink="/">Home</a>
-        <a
-          routerLink="/find-bride"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-        >Find Bride</a>
-        <a
-          routerLink="/find-groom"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-        >Find Groom</a>
+        <a routerLink="/">{{ t('home') }}</a>
+        <details class="header-more header-search" id="public-search-menu">
+          <summary (click)="closeHeaderMenu()">{{ t('search') }}</summary>
+          <div>
+            <a routerLink="/find-bride">{{ t('brideGroomSearch') }}</a>
+            <a routerLink="/profile-id-search">{{ t('profileIdSearch') }}</a>
+          </div>
+        </details>
       </nav>
       <div class="public-actions">
+        <div class="language-switch" aria-label="Language">
+          <button type="button" [class.active]="language() === 'en'" (click)="setLanguage('en')">EN</button>
+          <button type="button" [class.active]="language() === 'mr'" (click)="setLanguage('mr')">मराठी</button>
+        </div>
         <a routerLink="/auth/login">Login</a>
         <a routerLink="/register">Register</a>
       </div>
@@ -41,9 +42,11 @@
   </header>
 
   <main>
+    @if (publicMode()) {
+    }
     <div class="search-heading">
       <div>
-        <p class="eyebrow">Profile discovery</p>
+        <p class="eyebrow">{{ t('profileDiscovery') }}</p>
         <h1>{{ pageTitle }}</h1>
         <p>Refine your preferences and explore verified Varmala profiles.</p>
       </div>
@@ -60,35 +63,37 @@
         </div>
 
         <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
-          <label>
-            <span>Looking for</span>
-            <select formControlName="lookingFor">
-              <option value="Groom">Groom</option>
-              <option value="Bride">Bride</option>
-            </select>
-          </label>
+          <div class="filter-section">
+            <label>
+              <span>Looking for</span>
+              <select formControlName="lookingFor">
+                <option value="Groom">Groom</option>
+                <option value="Bride">Bride</option>
+              </select>
+            </label>
 
-          <fieldset>
-            <legend>Age range</legend>
-            <div class="range-inputs">
-              <input type="number" min="18" max="70" formControlName="minAge" aria-label="Minimum age" />
-              <span>to</span>
-              <input type="number" min="18" max="70" formControlName="maxAge" aria-label="Maximum age" />
-            </div>
-          </fieldset>
+            <fieldset>
+              <legend>Age range</legend>
+              <div class="range-inputs">
+                <input type="number" min="18" max="70" formControlName="minAge" aria-label="Minimum age" />
+                <span>to</span>
+                <input type="number" min="18" max="70" formControlName="maxAge" aria-label="Maximum age" />
+              </div>
+            </fieldset>
 
-          <label>
-            <span>Location</span>
-            <input type="text" formControlName="location" placeholder="City or state" />
-          </label>
-          <fieldset>
-            <legend>Height (cm)</legend>
-            <div class="range-inputs">
-              <input type="number" min="120" max="230" formControlName="heightMin" aria-label="Minimum height" />
-              <span>to</span>
-              <input type="number" min="120" max="230" formControlName="heightMax" aria-label="Maximum height" />
-            </div>
-          </fieldset>
+            <label>
+              <span>Location</span>
+              <input type="text" formControlName="location" placeholder="City or state" />
+            </label>
+            <fieldset>
+              <legend>Height (cm)</legend>
+              <div class="range-inputs">
+                <input type="number" min="120" max="230" formControlName="heightMin" aria-label="Minimum height" />
+                <span>to</span>
+                <input type="number" min="120" max="230" formControlName="heightMax" aria-label="Maximum height" />
+              </div>
+            </fieldset>
+          </div>
           <label>
             <span>Surname</span>
             <input type="text" formControlName="surname" placeholder="e.g. Patil" />
@@ -196,15 +201,16 @@
                 <div class="profile-details">
                   <h2>{{ profile.name }} <span>{{ profile.age }}</span></h2>
                   @if (publicMode()) {
+                    <p class="profile-code">Profile ID: {{ profile.profileCode || profile.id }}</p>
+                  }
+                  @if (publicMode()) {
                     <div class="profile-meta public-profile-meta">
-                      <p><strong>DOR:</strong> {{ profile.registeredAt ? (profile.registeredAt | date:'dd/MM/yy') : '—' }}</p>
+                      <p><strong>Age:</strong> {{ profile.age }}</p>
                       <p><strong>DOB:</strong> {{ profile.dateOfBirth ? (profile.dateOfBirth | date:'dd/MM/yyyy') : '—' }}</p>
                       <p><strong>Height:</strong> {{ profile.height || '—' }}</p>
                       <p><strong>Residence:</strong> {{ profile.location || '—' }}</p>
-                      <p><strong>Native district:</strong> {{ profile.nativeDistrict || '—' }}</p>
                       <p><strong>Education:</strong> {{ profile.education || '—' }}</p>
                       <p><strong>Occupation:</strong> {{ profile.profession || '—' }}</p>
-                      <p><strong>Annual income:</strong> {{ profile.annualIncome || '—' }}</p>
                     </div>
                   } @else {
                     <p class="location">{{ profile.location }}</p>
@@ -216,7 +222,10 @@
                     <p class="family-note">{{ profile.community }} · {{ profile.surname }}</p>
                   }
                   <div class="card-actions">
-                    <a [routerLink]="publicMode() ? ['/profiles', profile.id] : ['/member/profiles', profile.id]">View profile</a>
+                    <a
+                      [href]="publicMode() ? '/profiles/' + profile.id : '/member/profiles/' + profile.id"
+                      (click)="publicMode() && openProfile(profile.id); $event.preventDefault()"
+                    >View profile</a>
                     @if (!publicMode()) {
                       <button type="button" [attr.aria-label]="isShortlisted(profile.id) ? 'Remove from shortlist' : 'Shortlist profile'" (click)="toggleShortlist(profile.id)">
                         {{ isShortlisted(profile.id) ? '✓' : '♡' }}

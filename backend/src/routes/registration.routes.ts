@@ -2,12 +2,17 @@ import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
+import { randomUUID } from 'node:crypto';
 
 import { prisma } from '../lib/prisma.js';
 import { verifyOtp } from '../services/otp.service.js';
 import { env } from '../config/env.js';
 
 export const registrationRouter = Router();
+
+function createProfileCode(profileId: string): string {
+  return `VM-${profileId.replaceAll('-', '').slice(0, 10).toUpperCase()}`;
+}
 
 registrationRouter.get('/draft/:mobileNumber', async (request, response, next) => {
   const parsed = z.string().regex(/^([6-9]\d{9})$/).safeParse(request.params.mobileNumber);
@@ -154,9 +159,12 @@ registrationRouter.post('/', async (request, response, next) => {
           passwordHash: await bcrypt.hash(draft.account.password, 12),
         },
       });
+      const profileId = randomUUID();
       const profile = await transaction.profile.create({
         data: {
+          id: profileId,
           userId: user.id,
+          profileCode: createProfileCode(profileId),
           profileType,
           name: draft.basic.name,
           gender: draft.basic.gender,

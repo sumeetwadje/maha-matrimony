@@ -217,6 +217,10 @@ export class RegistrationWizardComponent {
     this.queueDraftSave();
   }
 
+  closeHeaderMenu(id: string): void {
+    document.getElementById(id)?.removeAttribute('open');
+  }
+
   getStepName(index: number): string {
     return this.t(this.steps[index - 1] as TranslationKey);
   }

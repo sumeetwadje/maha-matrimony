@@ -8,6 +8,29 @@
       </span>
     </a>
 
+    <nav class="public-nav" aria-label="Public navigation">
+      <a routerLink="/">Home</a>
+      <details class="header-more header-search" id="register-search-menu">
+        <summary (click)="closeHeaderMenu('register-more-menu')">Search</summary>
+        <div>
+          <a routerLink="/find-bride">Bride / Groom search</a>
+          <a routerLink="/profile-id-search">Profile ID search</a>
+        </div>
+      </details>
+      <a routerLink="/about">About Us</a>
+      <a routerLink="/how-it-works">How It Works</a>
+      <details class="header-more" id="register-more-menu">
+        <summary (click)="closeHeaderMenu('register-search-menu')">More</summary>
+        <div>
+          <a routerLink="/community">Community</a>
+          <a routerLink="/success-stories">Success Stories</a>
+          <a routerLink="/membership">Membership</a>
+          <a routerLink="/contact">Contact</a>
+          <a routerLink="/faq">FAQ</a>
+        </div>
+      </details>
+    </nav>
+
     <div class="topbar-actions">
       <div class="language-switch" aria-label="Language">
         <button type="button" [class.active]="language() === 'en'" (click)="setLanguage('en')">EN</button>

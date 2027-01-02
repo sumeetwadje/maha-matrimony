@@ -43,6 +43,10 @@ export class PublicInfoComponent {
     (this.route.snapshot.data['page'] as PageKey) ?? 'how-it-works',
   );
   readonly openFaq = signal<number | null>(0);
+
+  closeHeaderMenu(id: string): void {
+    document.getElementById(id)?.removeAttribute('open');
+  }
   readonly contactSent = signal(false);
 
   readonly contactForm = this.fb.nonNullable.group({

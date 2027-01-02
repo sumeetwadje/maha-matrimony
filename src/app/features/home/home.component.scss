@@ -62,11 +62,65 @@
 
 .desktop-nav {
   display: flex;
+  align-items: center;
   gap: clamp(20px, 2vw, 34px);
 }
 
 .header-more {
   position: relative;
+}
+
+.header-search {
+  position: relative;
+}
+
+.header-search summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  line-height: 1;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.header-search summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-search > div {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 16px);
+  right: 0;
+  width: 210px;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid #e8e0d6;
+  border-radius: 12px;
+  background: #722b3a;
+  box-shadow: 0 16px 40px rgba(52, 52, 52, 0.18);
+}
+
+.header-search > div a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.header-search > div a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.header-search > div a::after {
+  display: none;
 }
 
 .header-more summary {
@@ -568,11 +622,13 @@
 }
 
 .profile-details {
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
 }
 
 .profile-details h3 {
-  font-size: 22px;
+  font-size: 18px;
 }
 
 .profile-details h3 span {
@@ -584,12 +640,13 @@
 
 .profile-details p {
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .profile-details a {
   display: inline-block;
-  margin-top: 18px;
+  margin-top: auto;
+  padding-top: 12px;
   color: #722b3a;
   font-size: 12px;
   font-weight: 700;
@@ -834,12 +891,17 @@ footer {
     grid-template-columns: 1fr;
   }
 
+  .profile-card {
+    grid-template-columns: 110px 1fr;
+  }
+
   .section-heading.horizontal {
     gap: 20px;
   }
 
   .profile-image {
-    height: 380px;
+    min-height: 190px;
+    height: 190px;
   }
 
   .why-section {

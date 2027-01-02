@@ -25,4 +25,8 @@ export class AboutComponent {
   setLanguage(language: AppLanguage): void {
     this.languageService.setLanguage(language);
   }
+
+  closeHeaderMenu(id: string): void {
+    document.getElementById(id)?.removeAttribute('open');
+  }
 }

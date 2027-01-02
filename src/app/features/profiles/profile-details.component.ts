@@ -1,10 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { MemberProfile } from '../../core/models/profile.models';
 import { ProfileService } from '../../core/services/profile.service';
 import { ProfileActionService } from '../../core/services/profile-action.service';
+import {
+  AppLanguage,
+  LanguageService,
+} from '../../core/transloco/language.service';
 
 @Component({
   selector: 'app-profile-details',
@@ -17,7 +22,9 @@ export class ProfileDetailsComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly profileService = inject(ProfileService);
   private readonly profileActions = inject(ProfileActionService);
+  private readonly languageService = inject(LanguageService);
 
+  readonly language = this.languageService.language;
   readonly profile = signal<MemberProfile | undefined>(undefined);
   readonly selectedPhoto = signal('');
   readonly actionMessage = signal('');
@@ -26,22 +33,42 @@ export class ProfileDetailsComponent {
   constructor() {
     void this.profileActions.loadStateFromApi();
     this.publicMode.set(this.route.snapshot.data['publicMode'] === true);
-    const profileId = this.route.snapshot.paramMap.get('profileId');
-    if (profileId) {
-      const profileRequest = this.publicMode()
-        ? this.profileService.getPublicProfileFromApi(profileId)
-        : this.profileService.getProfileFromApi(profileId);
-      void profileRequest.then((profile) => {
-        this.profile.set(profile);
-        if (profile) {
-          this.selectedPhoto.set(profile.photos[0]);
+    this.route.paramMap
+      .pipe(takeUntilDestroyed())
+      .subscribe((params) => {
+        const profileId = params.get('profileId');
+        this.profile.set(undefined);
+        this.selectedPhoto.set('');
+        if (!profileId) {
+          return;
         }
+        const profileRequest = this.publicMode()
+          ? this.profileService.getPublicProfileFromApi(profileId)
+          : this.profileService.getProfileFromApi(profileId);
+        void profileRequest.then((profile) => {
+          if (this.route.snapshot.paramMap.get('profileId') !== profileId) {
+            return;
+          }
+          this.profile.set(profile);
+          this.selectedPhoto.set(profile?.photos[0] ?? '');
+        });
       });
-    }
   }
 
   selectPhoto(photo: string): void {
     this.selectedPhoto.set(photo);
+  }
+
+  closeHeaderMenu(id: string): void {
+    document.getElementById(id)?.removeAttribute('open');
+  }
+
+  setLanguage(language: AppLanguage): void {
+    this.languageService.setLanguage(language);
+  }
+
+  t(key: string): string {
+    return this.languageService.translate(`publicSearch.${key}`);
   }
 
   expressInterest(): void {

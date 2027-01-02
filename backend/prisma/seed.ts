@@ -160,6 +160,12 @@ async function main(): Promise<void> {
   ];
 
   const testPasswordHash = await bcrypt.hash('Test@123', 12);
+  const testProfileCodes: Record<string, string> = {
+    '8806897406': 'VM-5CD48FD4E7',
+    '8806897407': 'VM-4FC16C7090',
+    '8806897408': 'VM-83860FB0A5',
+    '8806897409': 'VM-2FF902DEDB',
+  };
   for (const profile of testProfiles) {
     const user = await prisma.user.upsert({
       where: { mobileNumber: profile.mobileNumber },
@@ -178,6 +184,7 @@ async function main(): Promise<void> {
     await prisma.profile.upsert({
       where: { userId: user.id },
       update: {
+        profileCode: testProfileCodes[profile.mobileNumber],
         name: profile.name,
         gender: profile.gender,
         dateOfBirth: profile.dateOfBirth,
@@ -200,6 +207,7 @@ async function main(): Promise<void> {
       },
       create: {
         userId: user.id,
+        profileCode: testProfileCodes[profile.mobileNumber],
         profileType: 'SELF',
         name: profile.name,
         gender: profile.gender,

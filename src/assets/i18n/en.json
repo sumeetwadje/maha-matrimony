@@ -1,4 +1,25 @@
 {
+  "publicSearch": {
+    "home": "Home",
+    "search": "Search",
+    "brideGroomSearch": "Bride / Groom search",
+    "profileIdSearch": "Profile ID search",
+    "about": "About Us",
+    "howItWorks": "How It Works",
+    "more": "More",
+    "login": "Login",
+    "register": "Register",
+    "profileDiscovery": "Profile discovery",
+    "findBride": "Find a bride",
+    "findGroom": "Find a groom",
+    "profileIdTitle": "Search with Profile ID",
+    "profileIdSubtitle": "Enter the candidate's readable Profile ID or internal UUID.",
+    "profileIdLabel": "Profile ID",
+    "viewProfile": "View profile",
+    "searching": "Searching...",
+    "enterProfileId": "Enter a Profile ID.",
+    "profileNotFound": "No profile found for this Profile ID."
+  },
   "home": {
     "home": "Home",
     "findBride": "Find Bride",

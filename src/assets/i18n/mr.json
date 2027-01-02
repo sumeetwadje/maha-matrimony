@@ -1,4 +1,25 @@
 {
+  "publicSearch": {
+    "home": "मुख्यपृष्ठ",
+    "search": "शोध",
+    "brideGroomSearch": "वधू / वर शोध",
+    "profileIdSearch": "प्रोफाइल ID शोध",
+    "about": "आमच्याबद्दल",
+    "howItWorks": "हे कसे कार्य करते",
+    "more": "अधिक",
+    "login": "लॉगिन",
+    "register": "नोंदणी",
+    "profileDiscovery": "प्रोफाइल शोध",
+    "findBride": "वधू शोधा",
+    "findGroom": "वर शोधा",
+    "profileIdTitle": "प्रोफाइल ID ने शोधा",
+    "profileIdSubtitle": "उमेदवाराचा वाचनीय प्रोफाइल ID किंवा अंतर्गत UUID टाका.",
+    "profileIdLabel": "प्रोफाइल ID",
+    "viewProfile": "प्रोफाइल पहा",
+    "searching": "शोधत आहे...",
+    "enterProfileId": "प्रोफाइल ID टाका.",
+    "profileNotFound": "या प्रोफाइल ID साठी प्रोफाइल सापडली नाही."
+  },
   "home": {
     "home": "मुख्यपृष्ठ",
     "findBride": "वधू शोधा",

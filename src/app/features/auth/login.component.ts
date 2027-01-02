@@ -85,6 +85,10 @@ export class LoginComponent {
     this.languageService.setLanguage(language);
   }
 
+  closeHeaderMenu(id: string): void {
+    document.getElementById(id)?.removeAttribute('open');
+  }
+
   setMode(mode: LoginMode): void {
     this.loginMode.set(mode);
     this.errorMessage.set('');

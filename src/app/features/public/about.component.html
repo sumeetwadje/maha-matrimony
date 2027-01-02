@@ -7,12 +7,17 @@
 
     <nav aria-label="Main navigation">
       <a routerLink="/">Home</a>
-      <a routerLink="/find-bride">Find Bride</a>
-      <a routerLink="/find-groom">Find Groom</a>
+      <details class="header-more header-search" id="about-search-menu">
+        <summary (click)="closeHeaderMenu('about-more-menu')">Search</summary>
+        <div>
+          <a routerLink="/find-bride">Bride / Groom search</a>
+          <a routerLink="/profile-id-search">Profile ID search</a>
+        </div>
+      </details>
       <a class="active" routerLink="/about">About Us</a>
       <a routerLink="/how-it-works">How It Works</a>
-      <details class="header-more">
-        <summary>More</summary>
+      <details class="header-more" id="about-more-menu">
+        <summary (click)="closeHeaderMenu('about-search-menu')">More</summary>
         <div>
           <a routerLink="/community">Community</a>
           <a routerLink="/success-stories">Success Stories</a>

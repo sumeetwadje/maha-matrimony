@@ -6,6 +6,7 @@ import {
 } from '@angular/forms';
 import {
   ActivatedRoute,
+  Router,
   RouterLink,
   RouterLinkActive,
 } from '@angular/router';
@@ -16,6 +17,10 @@ import {
 } from '../../core/models/profile.models';
 import { ProfileService } from '../../core/services/profile.service';
 import { ProfileActionService } from '../../core/services/profile-action.service';
+import {
+  AppLanguage,
+  LanguageService,
+} from '../../core/transloco/language.service';
 
 interface SavedSearch {
   name: string;
@@ -35,7 +40,10 @@ export class SearchResultsComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly profileActions = inject(ProfileActionService);
+  private readonly languageService = inject(LanguageService);
+  private readonly router = inject(Router);
 
+  readonly language = this.languageService.language;
   readonly filtersOpen = signal(false);
   readonly sortBy = signal<'compatibility' | 'age' | 'newest'>('compatibility');
   readonly profiles = signal<MemberProfile[]>([]);
@@ -46,6 +54,7 @@ export class SearchResultsComponent {
   readonly saveMessage = signal('');
 
   readonly filterForm = this.fb.nonNullable.group({
+    profileId: '',
     lookingFor: 'Groom' as 'Bride' | 'Groom',
     minAge: 25,
     maxAge: 35,
@@ -72,7 +81,11 @@ export class SearchResultsComponent {
       'Groom';
     const queryParams = this.route.snapshot.queryParamMap;
     this.publicMode.set(this.route.snapshot.data['publicMode'] === true);
+    if (this.publicMode()) {
+      this.filtersOpen.set(true);
+    }
     this.filterForm.patchValue({
+      profileId: queryParams.get('profileId') ?? '',
       lookingFor: routeLookingFor,
       minAge: Number(queryParams.get('minAge')) || 25,
       maxAge: Number(queryParams.get('maxAge')) || 35,
@@ -119,6 +132,7 @@ export class SearchResultsComponent {
   clearFilters(): void {
     const lookingFor = this.filterForm.controls.lookingFor.value;
     this.filterForm.reset({
+      profileId: '',
       lookingFor,
       minAge: 25,
       maxAge: 35,
@@ -155,6 +169,27 @@ export class SearchResultsComponent {
     this.sortBy.set(sort);
   }
 
+  openProfile(profileId: string): void {
+    void this.router.navigateByUrl(`/profiles/${profileId}`);
+  }
+
+  setLanguage(language: AppLanguage): void {
+    this.languageService.setLanguage(language);
+  }
+
+  t(key: string): string {
+    return this.languageService.translate(`publicSearch.${key}`);
+  }
+
+  closeHeaderMenu(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    document.querySelectorAll<HTMLDetailsElement>('details.header-search').forEach(
+      (menu) => menu.removeAttribute('open'),
+    );
+  }
+
   setPage(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
       this.page.set(page);
@@ -177,6 +212,7 @@ export class SearchResultsComponent {
     const value = this.filterForm.getRawValue();
     const filters = this.filterForm.getRawValue() as ProfileSearchFilters;
     const name = [
+      value.profileId ? `ID ${value.profileId}` : value.lookingFor,
       value.lookingFor,
       value.location || 'All locations',
       `${value.minAge}-${value.maxAge}`,

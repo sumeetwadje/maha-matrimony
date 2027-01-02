@@ -71,6 +71,30 @@
   list-style: none;
 }
 
+.header-search summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  line-height: 1;
+  color: #766b62;
+  font-size: 12px;
+}
+
+.header-search > div {
+  right: 0;
+  width: 210px;
+  background: #722b3a;
+  border-color: #722b3a;
+}
+
+.header-search > div a {
+  color: #fff;
+}
+
+.header-search > div a:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
 .header-more summary::-webkit-details-marker {
   display: none;
 }

@@ -10,12 +10,17 @@
 
     <nav class="desktop-nav" aria-label="Main navigation">
       <a routerLink="/" fragment="home">{{ t('home') }}</a>
-      <a routerLink="/find-bride">{{ t('findBride') }}</a>
-      <a routerLink="/find-groom">{{ t('findGroom') }}</a>
+      <details class="header-more header-search" id="header-search-menu">
+        <summary (click)="closeHeaderMenu('header-more-menu')">Search</summary>
+        <div>
+          <a routerLink="/find-bride">Bride / Groom search</a>
+          <a routerLink="/profile-id-search">Profile ID search</a>
+        </div>
+      </details>
       <a routerLink="/about">{{ t('about') }}</a>
       <a routerLink="/how-it-works">{{ t('howItWorks') }}</a>
-      <details class="header-more">
-        <summary>More</summary>
+      <details class="header-more" id="header-more-menu">
+        <summary (click)="closeHeaderMenu('header-search-menu')">More</summary>
         <div>
           <a routerLink="/community">Community</a>
           <a routerLink="/success-stories">Success Stories</a>
@@ -51,8 +56,8 @@
       aria-label="Mobile navigation"
     >
       <a routerLink="/" fragment="home" (click)="closeMobileMenu()">{{ t('home') }}</a>
-      <a routerLink="/find-bride" (click)="closeMobileMenu()">{{ t('findBride') }}</a>
-      <a routerLink="/find-groom" (click)="closeMobileMenu()">{{ t('findGroom') }}</a>
+      <a routerLink="/find-bride" (click)="closeMobileMenu()">Bride / Groom search</a>
+      <a routerLink="/profile-id-search" (click)="closeMobileMenu()">Profile ID search</a>
       <a routerLink="/about" (click)="closeMobileMenu()">{{ t('about') }}</a>
       <a routerLink="/how-it-works" (click)="closeMobileMenu()">{{ t('howItWorks') }}</a>
       <a routerLink="/community" (click)="closeMobileMenu()">Community</a>
@@ -110,7 +115,7 @@
         </div>
 
         <div class="search-field location-field">
-          <label for="location">{{ t('location') }}</label>
+          <label for="location">{{ t('location') }} <small>{{ language() === 'mr' ? 'ऐच्छिक' : 'Optional' }}</small></label>
           <input
             id="location"
             type="text"
@@ -167,7 +172,7 @@
       </div>
 
       <div class="profile-grid">
-        @for (profile of profiles; track profile.name) {
+        @for (profile of profiles(); track profile.id) {
           <article class="profile-card">
             <div class="profile-image">
               <img [src]="profile.image" [alt]="profile.name" />
@@ -177,7 +182,10 @@
               <h3>{{ profile.name }} <span>{{ profile.age }}</span></h3>
               <p>{{ profile.location }}</p>
               <p>{{ profile.profession }}</p>
-              <a routerLink="/register">{{ t('viewProfile') }} <span aria-hidden="true">→</span></a>
+              <a
+                [href]="'/profiles/' + profile.id"
+                (click)="openProfile(profile.id); $event.preventDefault()"
+              >{{ t('viewProfile') }} <span aria-hidden="true">→</span></a>
             </div>
           </article>
         }

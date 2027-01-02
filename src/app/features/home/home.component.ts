@@ -3,6 +3,9 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
+import { MemberProfile } from '../../core/models/profile.models';
+import { ProfileService } from '../../core/services/profile.service';
+
 import {
   AppLanguage,
   LanguageService,
@@ -65,14 +68,6 @@ type TranslationKey =
   | 'copyright'
   | 'searchReady';
 
-interface FeaturedProfile {
-  name: string;
-  age: number;
-  location: string;
-  profession: string;
-  image: string;
-}
-
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -84,44 +79,39 @@ export class HomeComponent {
   private readonly fb = new FormBuilder();
   private readonly router = inject(Router);
   private readonly languageService = inject(LanguageService);
+  private readonly profileService = inject(ProfileService);
 
   readonly language = this.languageService.language;
   readonly searchMessage = signal('');
   readonly mobileMenuOpen = signal(false);
+  readonly profiles = signal<MemberProfile[]>([]);
 
   readonly searchForm = this.fb.nonNullable.group({
     lookingFor: ['bride', Validators.required],
     minAge: [25, Validators.required],
     maxAge: [32, Validators.required],
-    location: ['', Validators.required],
+    location: [''],
   });
 
-  readonly profiles: FeaturedProfile[] = [
-    {
-      name: 'Prajakta',
-      age: 29,
-      location: 'Pune, Maharashtra',
-      profession: 'Architect',
-      image:
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=700&q=85',
-    },
-    {
-      name: 'Sanket',
-      age: 31,
-      location: 'Mumbai, Maharashtra',
-      profession: 'Entrepreneur',
-      image:
-        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=700&q=85',
-    },
-    {
-      name: 'Ananya',
-      age: 28,
-      location: 'Nagpur, Maharashtra',
-      profession: 'Doctor',
-      image:
-        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85',
-    },
-  ];
+  constructor() {
+    void this.loadFeaturedProfiles();
+  }
+
+  private async loadFeaturedProfiles(): Promise<void> {
+    try {
+      const profiles = await this.profileService.getPublicProfilesFromApi({});
+      this.profiles.set(
+        profiles
+          .sort((a, b) =>
+            new Date(b.createdAt ?? 0).getTime() -
+            new Date(a.createdAt ?? 0).getTime(),
+          )
+          .slice(0, 3),
+      );
+    } catch {
+      this.profiles.set([]);
+    }
+  }
 
   t(key: TranslationKey): string {
     return this.languageService.translate(`home.${key}`);
@@ -137,6 +127,14 @@ export class HomeComponent {
 
   closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
+  }
+
+  closeHeaderMenu(id: string): void {
+    document.getElementById(id)?.removeAttribute('open');
+  }
+
+  openProfile(profileId: string): void {
+    void this.router.navigateByUrl(`/profiles/${profileId}`);
   }
 
   submitSearch(): void {

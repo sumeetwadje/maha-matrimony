@@ -50,6 +50,7 @@ model UserSettings {
 
 model Profile {
   id              String      @id @default(uuid()) @db.Uuid
+  profileCode     String      @unique
   userId          String      @unique @db.Uuid
   user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   profileType     ProfileType
