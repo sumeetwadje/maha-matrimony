@@ -104,9 +104,11 @@ export class SearchResultsComponent {
   async applyFilters(): Promise<void> {
     const value = this.filterForm.getRawValue() as ProfileSearchFilters;
     try {
+      const profiles = this.publicMode()
+        ? await this.profileService.getPublicProfilesFromApi(value)
+        : await this.profileService.getProfilesFromApi(value);
       this.profiles.set(
-        (await this.profileService.getProfilesFromApi(value))
-          .filter((profile) => !this.profileActions.isBlocked(profile.id)),
+        profiles.filter((profile) => !this.profileActions.isBlocked(profile.id)),
       );
     } catch {
       this.profiles.set([]);

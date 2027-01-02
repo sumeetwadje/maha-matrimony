@@ -60,7 +60,7 @@ export class MemberPageComponent {
     (this.route.snapshot.data['page'] as MemberPage) ??
       'recommended-matches',
   );
-  readonly profiles = this.profileService.getRecommendedProfiles('Groom');
+  profiles: MemberProfile[] = [];
   readonly plans: MembershipPlan[] = ['Free', 'Gold', 'Premium'];
   readonly statusMessage = signal('');
   readonly selectedConversation = signal('Rahul');
@@ -68,15 +68,30 @@ export class MemberPageComponent {
   readonly settingsSaved = signal(false);
   readonly settingsName = signal('');
   readonly settingsEmail = signal('');
+  readonly settingsPhotos = signal<string[]>([]);
+  readonly settingsMinAge = signal<number | null>(null);
+  readonly settingsMaxAge = signal<number | null>(null);
+  readonly settingsExpectedEducation = signal('');
+  readonly settingsExpectedProfession = signal('');
+  readonly settingsPreferredLocations = signal('');
+  readonly settingsPartnerNotes = signal('');
+  readonly verifiedMembersCanView = signal(true);
+  readonly showToRecommendedMatches = signal(true);
+  readonly hideFromSearch = signal(false);
+  readonly activityNotifications = signal(true);
+  readonly importantAccountEmails = signal(true);
+  readonly marketingUpdates = signal(false);
   readonly conversations = signal<Conversation[]>([]);
   readonly messages = signal<Message[]>([]);
   readonly messageText = signal('');
   readonly publicMode = signal(false);
+  readonly recommendationsLoading = signal(false);
   readonly profileId = signal(
     isPlatformBrowser(this.platformId)
       ? sessionStorage.getItem('varmala-profile-id') ?? ''
       : '',
   );
+  private settingsProfileId = '';
 
   readonly titles: Record<MemberPage, { title: string; subtitle: string }> = {
     'recommended-matches': {
@@ -116,6 +131,7 @@ export class MemberPageComponent {
   constructor() {
     void this.loadSettings();
     void this.loadConversations();
+    void this.loadRecommendations();
     this.publicMode.set(this.route.snapshot.data['publicMode'] === true);
   }
 
@@ -141,6 +157,29 @@ export class MemberPageComponent {
 
   setStatus(message: string): void {
     this.statusMessage.set(message);
+  }
+
+  toggleShortlist(profile: MemberProfile): void {
+    const wasShortlisted = this.profileActions.isShortlisted(profile.id);
+    this.profileActions.toggleShortlist(profile.id);
+    this.setStatus(
+      `${profile.name} ${wasShortlisted ? 'removed from' : 'added to'} shortlist.`,
+    );
+  }
+
+  private async loadRecommendations(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    this.recommendationsLoading.set(true);
+    try {
+      this.profiles = await this.profileService.getRecommendations('Groom');
+    } catch {
+      this.profiles = [];
+      this.setStatus('Unable to load recommended matches.');
+    } finally {
+      this.recommendationsLoading.set(false);
+    }
   }
 
   async selectConversation(name: string): Promise<void> {
@@ -221,17 +260,38 @@ export class MemberPageComponent {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-    const profileId = sessionStorage.getItem('varmala-profile-id');
+    const profileId = await this.resolveProfileId();
     if (!profileId) {
+      this.setStatus('Unable to identify your profile.');
       return;
     }
-    await firstValueFrom(
-      this.http.patch(`${API_BASE_URL}/profiles/${profileId}`, {
-        name: this.settingsName(),
-        email: this.settingsEmail() || null,
-      }),
-    );
-    this.settingsSaved.set(true);
+    try {
+      await firstValueFrom(
+        this.http.patch(`${API_BASE_URL}/profiles/${profileId}`, {
+          name: this.settingsName(),
+          email: this.settingsEmail() || null,
+          minAge: this.settingsMinAge(),
+          maxAge: this.settingsMaxAge(),
+          expectedEducation: this.settingsExpectedEducation() || null,
+          expectedProfession: this.settingsExpectedProfession() || null,
+          preferredLocations: this.settingsPreferredLocations() || null,
+          partnerNotes: this.settingsPartnerNotes() || null,
+        }),
+      );
+      await firstValueFrom(
+        this.http.patch(`${API_BASE_URL}/profiles/settings/current`, {
+          verifiedMembersCanView: this.verifiedMembersCanView(),
+          showToRecommendedMatches: this.showToRecommendedMatches(),
+          hideFromSearch: this.hideFromSearch(),
+          activityNotifications: this.activityNotifications(),
+          importantAccountEmails: this.importantAccountEmails(),
+          marketingUpdates: this.marketingUpdates(),
+        }),
+      );
+      this.settingsSaved.set(true);
+    } catch {
+      this.setStatus('Unable to save settings.');
+    }
   }
 
   setSettingsName(value: string): void {
@@ -242,11 +302,59 @@ export class MemberPageComponent {
     this.settingsEmail.set(value);
   }
 
+  setSettingsMinAge(value: number | null): void {
+    this.settingsMinAge.set(value);
+  }
+
+  setSettingsMaxAge(value: number | null): void {
+    this.settingsMaxAge.set(value);
+  }
+
+  setSettingsExpectedEducation(value: string): void {
+    this.settingsExpectedEducation.set(value);
+  }
+
+  setSettingsExpectedProfession(value: string): void {
+    this.settingsExpectedProfession.set(value);
+  }
+
+  setSettingsPreferredLocations(value: string): void {
+    this.settingsPreferredLocations.set(value);
+  }
+
+  setSettingsPartnerNotes(value: string): void {
+    this.settingsPartnerNotes.set(value);
+  }
+
+  setVerifiedMembersCanView(value: boolean): void {
+    this.verifiedMembersCanView.set(value);
+  }
+
+  setShowToRecommendedMatches(value: boolean): void {
+    this.showToRecommendedMatches.set(value);
+  }
+
+  setHideFromSearch(value: boolean): void {
+    this.hideFromSearch.set(value);
+  }
+
+  setActivityNotifications(value: boolean): void {
+    this.activityNotifications.set(value);
+  }
+
+  setImportantAccountEmails(value: boolean): void {
+    this.importantAccountEmails.set(value);
+  }
+
+  setMarketingUpdates(value: boolean): void {
+    this.marketingUpdates.set(value);
+  }
+
   private async loadSettings(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-    const profileId = sessionStorage.getItem('varmala-profile-id');
+    const profileId = await this.resolveProfileId();
     if (!profileId) {
       return;
     }
@@ -256,12 +364,82 @@ export class MemberPageComponent {
           name: string;
           user: { email: string | null };
           photos: string[];
+          minAge: number | null;
+          maxAge: number | null;
+          expectedEducation: string | null;
+          expectedProfession: string | null;
+          preferredLocations: string | null;
+          partnerNotes: string | null;
         }>(`${API_BASE_URL}/profiles/${profileId}`),
       );
       this.settingsName.set(profile.name);
       this.settingsEmail.set(profile.user.email ?? '');
+      this.settingsPhotos.set(
+        (profile.photos ?? []).map((photo) =>
+          photo.startsWith('/uploads/')
+            ? `${API_BASE_URL.replace(/\/api\/v1$/, '')}${photo}`
+            : photo,
+        ),
+      );
+      this.settingsMinAge.set(profile.minAge);
+      this.settingsMaxAge.set(profile.maxAge);
+      this.settingsExpectedEducation.set(profile.expectedEducation ?? '');
+      this.settingsExpectedProfession.set(profile.expectedProfession ?? '');
+      this.settingsPreferredLocations.set(profile.preferredLocations ?? '');
+      this.settingsPartnerNotes.set(profile.partnerNotes ?? '');
+      const settings = await firstValueFrom(
+        this.http.get<{
+          verifiedMembersCanView: boolean;
+          showToRecommendedMatches: boolean;
+          hideFromSearch: boolean;
+          activityNotifications: boolean;
+          importantAccountEmails: boolean;
+          marketingUpdates: boolean;
+        }>(`${API_BASE_URL}/profiles/settings/current`),
+      );
+      this.verifiedMembersCanView.set(settings.verifiedMembersCanView);
+      this.showToRecommendedMatches.set(settings.showToRecommendedMatches);
+      this.hideFromSearch.set(settings.hideFromSearch);
+      this.activityNotifications.set(settings.activityNotifications);
+      this.importantAccountEmails.set(settings.importantAccountEmails);
+      this.marketingUpdates.set(settings.marketingUpdates);
     } catch {
       // Keep settings fields empty when profile lookup is unavailable.
+    }
+  }
+
+  private async resolveProfileId(): Promise<string | null> {
+    if (this.settingsProfileId) {
+      return this.settingsProfileId;
+    }
+    const storedProfileId =
+      sessionStorage.getItem('varmala-profile-id') ??
+      localStorage.getItem('varmala-profile-id');
+    if (storedProfileId) {
+      this.settingsProfileId = storedProfileId;
+      return storedProfileId;
+    }
+    const storedAuth =
+      sessionStorage.getItem('varmala-auth') ??
+      localStorage.getItem('varmala-auth');
+    if (!storedAuth) {
+      return null;
+    }
+    try {
+      const auth = JSON.parse(storedAuth) as { memberId?: string };
+      if (!auth.memberId) {
+        return null;
+      }
+      const profile = await firstValueFrom(
+        this.http.get<{ id: string }>(
+          `${API_BASE_URL}/profiles/by-user/${auth.memberId}`,
+        ),
+      );
+      this.settingsProfileId = profile.id;
+      sessionStorage.setItem('varmala-profile-id', profile.id);
+      return profile.id;
+    } catch {
+      return null;
     }
   }
 }

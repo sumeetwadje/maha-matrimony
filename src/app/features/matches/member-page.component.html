@@ -77,6 +77,11 @@
 
       @switch (page()) {
         @case ("recommended-matches") {
+          @if (recommendationsLoading()) {
+            <p class="status-message" role="status">Loading recommended matches...</p>
+          } @else if (profiles.length === 0) {
+            <p class="status-message" role="status">No recommended matches available.</p>
+          }
           <div class="profile-grid">
             @for (profile of profiles; track profile.id) {
               <article class="profile-card">
@@ -96,7 +101,7 @@
                     >
                     <button
                       type="button"
-                      (click)="setStatus(profile.name + ' added to shortlist.')"
+                      (click)="toggleShortlist(profile)"
                     >
                       ♡
                     </button>
@@ -321,30 +326,54 @@
             <section>
               <h3>Profile visibility</h3>
               <label
-                ><input type="checkbox" checked />
+                ><input
+                  type="checkbox"
+                  [checked]="verifiedMembersCanView()"
+                  (change)="setVerifiedMembersCanView($any($event.target).checked)"
+                />
                 <span>Allow verified members to view my profile</span></label
               >
               <label
-                ><input type="checkbox" checked />
+                ><input
+                  type="checkbox"
+                  [checked]="showToRecommendedMatches()"
+                  (change)="setShowToRecommendedMatches($any($event.target).checked)"
+                />
                 <span>Show profile to recommended matches</span></label
               >
               <label
-                ><input type="checkbox" />
+                ><input
+                  type="checkbox"
+                  [checked]="hideFromSearch()"
+                  (change)="setHideFromSearch($any($event.target).checked)"
+                />
                 <span>Hide my profile from search</span></label
               >
             </section>
             <section>
               <h3>Privacy and consent</h3>
               <label
-                ><input type="checkbox" checked />
+                ><input
+                  type="checkbox"
+                  [checked]="activityNotifications()"
+                  (change)="setActivityNotifications($any($event.target).checked)"
+                />
                 <span>Allow profile activity notifications</span></label
               >
               <label
-                ><input type="checkbox" checked />
+                ><input
+                  type="checkbox"
+                  [checked]="importantAccountEmails()"
+                  (change)="setImportantAccountEmails($any($event.target).checked)"
+                />
                 <span>Allow important account emails</span></label
               >
               <label
-                ><input type="checkbox" />
+                ><input
+                  type="checkbox"
+                  [checked]="marketingUpdates()"
+                  (change)="setMarketingUpdates($any($event.target).checked)"
+                />
                 <span>Allow marketing updates</span></label
               >
             </section>
@@ -372,6 +401,73 @@
               @if (settingsSaved()) {
                 <p class="saved">Settings saved successfully.</p>
               }
+            </section>
+            <section>
+              <h3>Photographs</h3>
+              @if (settingsPhotos().length) {
+                <div class="settings-photo-grid">
+                  @for (photo of settingsPhotos(); track photo) {
+                    <img [src]="photo" [alt]="'Profile photograph'" />
+                  }
+                </div>
+              } @else {
+                <p>No photographs uploaded yet.</p>
+              }
+              <a routerLink="/onboarding">Add or update photographs</a>
+            </section>
+            <section>
+              <h3>Partner preferences</h3>
+              <label>
+                <span>Minimum age</span>
+                <input
+                  type="number"
+                  min="18"
+                  max="70"
+                  [value]="settingsMinAge() ?? ''"
+                  (input)="setSettingsMinAge($any($event.target).value ? +$any($event.target).value : null)"
+                />
+              </label>
+              <label>
+                <span>Maximum age</span>
+                <input
+                  type="number"
+                  min="18"
+                  max="70"
+                  [value]="settingsMaxAge() ?? ''"
+                  (input)="setSettingsMaxAge($any($event.target).value ? +$any($event.target).value : null)"
+                />
+              </label>
+              <label>
+                <span>Expected education</span>
+                <input
+                  type="text"
+                  [value]="settingsExpectedEducation()"
+                  (input)="setSettingsExpectedEducation($any($event.target).value)"
+                />
+              </label>
+              <label>
+                <span>Expected profession</span>
+                <input
+                  type="text"
+                  [value]="settingsExpectedProfession()"
+                  (input)="setSettingsExpectedProfession($any($event.target).value)"
+                />
+              </label>
+              <label>
+                <span>Preferred locations</span>
+                <input
+                  type="text"
+                  [value]="settingsPreferredLocations()"
+                  (input)="setSettingsPreferredLocations($any($event.target).value)"
+                />
+              </label>
+              <label>
+                <span>Partner notes</span>
+                <textarea
+                  [value]="settingsPartnerNotes()"
+                  (input)="setSettingsPartnerNotes($any($event.target).value)"
+                ></textarea>
+              </label>
             </section>
           </div>
         }

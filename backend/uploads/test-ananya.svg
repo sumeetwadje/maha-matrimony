@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1100" viewBox="0 0 900 1100">
+  <rect width="900" height="1100" fill="#ead7c8"/>
+  <circle cx="450" cy="360" r="190" fill="#c48763"/>
+  <path d="M260 360c0-190 380-260 380 0-70-100-310-100-380 0z" fill="#2f201d"/>
+  <path d="M120 1100c20-290 190-430 330-430s310 140 330 430z" fill="#7d2743"/>
+  <text x="450" y="1040" text-anchor="middle" font-family="Arial" font-size="48" fill="#fff">Ananya</text>
+</svg>

@@ -5,7 +5,7 @@ import { env } from '../config/env.js';
 import { prisma } from '../lib/prisma.js';
 
 export interface LoginInput {
-  mobileNumber: string;
+  username: string;
   password?: string;
   otp?: string;
   accountType: 'member' | 'admin';
@@ -19,8 +19,13 @@ export interface LoginResult {
 
 export async function login(input: LoginInput): Promise<LoginResult | null> {
   const expectedRole = input.accountType === 'admin' ? 'ADMIN' : 'MEMBER';
-  const user = await prisma.user.findUnique({
-    where: { mobileNumber: input.mobileNumber },
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { mobileNumber: input.username },
+        { email: input.username },
+      ],
+    },
   });
 
   if (!user || user.role !== expectedRole) {

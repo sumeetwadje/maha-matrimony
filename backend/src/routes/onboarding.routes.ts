@@ -20,7 +20,7 @@ const upload = multer({
       callback(null, `${randomUUID()}${extension}`);
     },
   }),
-  limits: { fileSize: 5 * 1024 * 1024, files: 6 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 5 },
   fileFilter: (_request, file, callback) => {
     callback(
       null,
@@ -32,7 +32,7 @@ const upload = multer({
 onboardingRouter.post(
   '/photos/:profileId',
   requireAuth,
-  upload.array('photos', 6),
+  upload.array('photos', 5),
   async (request, response, next) => {
     const parsed = z.string().uuid().safeParse(request.params.profileId);
     if (!parsed.success) {
@@ -43,6 +43,19 @@ onboardingRouter.post(
     }
 
     try {
+      const profile = await prisma.profile.findUnique({
+        where: { id: parsed.data },
+        select: { userId: true },
+      });
+      if (!profile || profile.userId !== request.auth!.userId) {
+        response.status(403).json({
+          error: {
+            code: 'FORBIDDEN',
+            message: 'You cannot upload photos for this profile.',
+          },
+        });
+        return;
+      }
       const files = (request.files as Express.Multer.File[] | undefined) ?? [];
       const photoUrls = files.map((file) => `/uploads/${file.filename}`);
       await prisma.profile.update({

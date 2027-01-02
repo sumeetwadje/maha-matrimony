@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1100" viewBox="0 0 900 1100">
+  <rect width="900" height="1100" fill="#d9e2df"/>
+  <circle cx="450" cy="360" r="190" fill="#a96f52"/>
+  <path d="M250 370c10-250 390-250 400 0-80-120-320-120-400 0z" fill="#241918"/>
+  <path d="M120 1100c20-290 190-430 330-430s310 140 330 430z" fill="#31566a"/>
+  <text x="450" y="1040" text-anchor="middle" font-family="Arial" font-size="48" fill="#fff">Prajakta</text>
+</svg>

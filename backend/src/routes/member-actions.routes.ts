@@ -6,6 +6,72 @@ import { requireAuth } from '../middleware/auth.middleware.js';
 
 export const memberActionsRouter = Router();
 
+memberActionsRouter.get('/dashboard', requireAuth, async (request, response, next) => {
+  try {
+    const actor = await prisma.profile.findUnique({
+      where: { userId: request.auth!.userId },
+      select: { id: true, gender: true },
+    });
+    if (!actor) {
+      response.json({
+        newMatches: 0,
+        interestsReceived: 0,
+        interestsSent: 0,
+        shortlisted: 0,
+        profileViews: 0,
+        recentInterests: [],
+        recentShortlists: [],
+      });
+      return;
+    }
+
+    const [recommendations, received, receivedCount, sent, shortlisted] = await Promise.all([
+      prisma.profile.count({
+        where: { gender: actor.gender === 'female' ? 'male' : 'female' },
+      }),
+      prisma.profileAction.findMany({
+        where: { targetId: actor.id, type: 'interest' },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+      }),
+      prisma.profileAction.count({
+        where: { targetId: actor.id, type: 'interest' },
+      }),
+      prisma.profileAction.count({
+        where: { actorId: actor.id, type: 'interest' },
+      }),
+      prisma.profileAction.count({
+        where: { actorId: actor.id, type: 'shortlist' },
+      }),
+    ]);
+
+    const actorProfiles = await prisma.profile.findMany({
+      where: { id: { in: received.map((item) => item.actorId) } },
+      select: { id: true, name: true },
+    });
+    const actorNames = new Map(
+      actorProfiles.map((profile) => [profile.id, profile.name]),
+    );
+
+    response.json({
+      newMatches: recommendations,
+      interestsReceived: receivedCount,
+      interestsSent: sent,
+      shortlisted,
+      profileViews: 0,
+      recentInterests: received.map((item) => ({
+        id: item.id,
+        profileId: item.actorId,
+        name: actorNames.get(item.actorId) ?? 'Member',
+        createdAt: item.createdAt,
+      })),
+      recentShortlists: [],
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 const actionSchema = z.object({
   targetProfileId: z.string().uuid(),
   type: z.enum(['interest', 'shortlist', 'report', 'block']),

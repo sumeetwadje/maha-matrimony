@@ -195,18 +195,33 @@
                 </div>
                 <div class="profile-details">
                   <h2>{{ profile.name }} <span>{{ profile.age }}</span></h2>
-                  <p class="location">{{ profile.location }}</p>
-                  <div class="profile-meta">
-                    <span>{{ profile.height }}</span>
-                    <span>{{ profile.education }}</span>
-                    <span>{{ profile.profession }}</span>
-                  </div>
-                  <p class="family-note">{{ profile.community }} · {{ profile.surname }}</p>
+                  @if (publicMode()) {
+                    <div class="profile-meta public-profile-meta">
+                      <p><strong>DOR:</strong> {{ profile.registeredAt ? (profile.registeredAt | date:'dd/MM/yy') : '—' }}</p>
+                      <p><strong>DOB:</strong> {{ profile.dateOfBirth ? (profile.dateOfBirth | date:'dd/MM/yyyy') : '—' }}</p>
+                      <p><strong>Height:</strong> {{ profile.height || '—' }}</p>
+                      <p><strong>Residence:</strong> {{ profile.location || '—' }}</p>
+                      <p><strong>Native district:</strong> {{ profile.nativeDistrict || '—' }}</p>
+                      <p><strong>Education:</strong> {{ profile.education || '—' }}</p>
+                      <p><strong>Occupation:</strong> {{ profile.profession || '—' }}</p>
+                      <p><strong>Annual income:</strong> {{ profile.annualIncome || '—' }}</p>
+                    </div>
+                  } @else {
+                    <p class="location">{{ profile.location }}</p>
+                    <div class="profile-meta">
+                      <span>{{ profile.height }}</span>
+                      <span>{{ profile.education }}</span>
+                      <span>{{ profile.profession }}</span>
+                    </div>
+                    <p class="family-note">{{ profile.community }} · {{ profile.surname }}</p>
+                  }
                   <div class="card-actions">
-                    <a [routerLink]="['/member/profiles', profile.id]">View profile</a>
-                    <button type="button" [attr.aria-label]="isShortlisted(profile.id) ? 'Remove from shortlist' : 'Shortlist profile'" (click)="toggleShortlist(profile.id)">
-                      {{ isShortlisted(profile.id) ? '✓' : '♡' }}
-                    </button>
+                    <a [routerLink]="publicMode() ? ['/profiles', profile.id] : ['/member/profiles', profile.id]">View profile</a>
+                    @if (!publicMode()) {
+                      <button type="button" [attr.aria-label]="isShortlisted(profile.id) ? 'Remove from shortlist' : 'Shortlist profile'" (click)="toggleShortlist(profile.id)">
+                        {{ isShortlisted(profile.id) ? '✓' : '♡' }}
+                      </button>
+                    }
                   </div>
                 </div>
               </article>

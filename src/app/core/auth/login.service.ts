@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
 
 export interface LoginRequest {
-  mobileNumber: string;
+  username: string;
   password?: string;
   otp?: string;
   rememberMe: boolean;
@@ -35,7 +35,8 @@ export class LoginService implements LoginApiContract {
       this.http.post<LoginResponse>(
         `${API_BASE_URL}/auth/login`,
         {
-          mobileNumber: request.mobileNumber,
+          username: request.username,
+          mobileNumber: request.username,
           password: request.password,
           otp: request.otp,
           accountType: request.accountType,

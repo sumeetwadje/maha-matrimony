@@ -1,12 +1,7 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import {
-  Component,
-  PLATFORM_ID,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import {
+  AbstractControl,
   FormBuilder,
   ReactiveFormsModule,
   Validators,
@@ -46,6 +41,10 @@ type TranslationKey =
   | 'verifyOtp'
   | 'verified'
   | 'email'
+  | 'password'
+  | 'confirmPassword'
+  | 'passwordHint'
+  | 'passwordMismatch'
   | 'profileTypeTitle'
   | 'profileTypeSubtitle'
   | 'self'
@@ -103,6 +102,14 @@ type TranslationKey =
   | 'goToDashboard'
   | 'privacyNote';
 
+function passwordMatchValidator(control: AbstractControl): { mismatch: boolean } | null {
+  const password = control.get('password')?.value;
+  const confirmPassword = control.get('confirmPassword')?.value;
+  return password && confirmPassword && password !== confirmPassword
+    ? { mismatch: true }
+    : null;
+}
+
 @Component({
   selector: 'app-registration-wizard',
   standalone: true,
@@ -145,11 +152,16 @@ export class RegistrationWizardComponent {
   ] as const;
 
   readonly form = this.fb.group({
-    account: this.fb.nonNullable.group({
-      mobileNumber: ['', [Validators.required, Validators.pattern(/^([6-9]\d{9})$/)]],
-      otp: ['', [Validators.required, Validators.pattern(/^123456$/)]],
-      email: ['', [Validators.email]],
-    }),
+    account: this.fb.nonNullable.group(
+      {
+        mobileNumber: ['', [Validators.required, Validators.pattern(/^([6-9]\d{9})$/)]],
+        otp: ['', [Validators.required, Validators.pattern(/^123456$/)]],
+        email: ['', [Validators.email]],
+        password: ['', [Validators.required, Validators.minLength(6)]],
+        confirmPassword: ['', Validators.required],
+      },
+      { validators: passwordMatchValidator },
+    ),
     profileType: this.fb.nonNullable.control<ProfileType | ''>(
       '',
       Validators.required,
@@ -285,6 +297,15 @@ export class RegistrationWizardComponent {
       return;
     }
 
+    if (this.currentStep() === 1) {
+      const account = this.form.controls.account;
+      if (account.hasError('mismatch')) {
+        account.controls.confirmPassword.markAsTouched();
+        this.otpError.set(this.t('passwordMismatch'));
+        return;
+      }
+    }
+
     if (group.invalid) {
       return;
     }
@@ -364,6 +385,8 @@ export class RegistrationWizardComponent {
         mobileNumber: draft.account.mobileNumber,
         email: draft.account.email,
         otp: draft.account.otpVerified ? '123456' : '',
+        password: draft.account.password,
+        confirmPassword: draft.account.confirmPassword,
       },
       profileType: draft.profileType,
       basic: draft.basic,
@@ -403,6 +426,8 @@ export class RegistrationWizardComponent {
         mobileNumber: draft.account.mobileNumber,
         email: draft.account.email,
         otp: draft.account.otpVerified ? '123456' : '',
+        password: draft.account.password,
+        confirmPassword: draft.account.confirmPassword,
       },
       profileType: draft.profileType,
       basic: draft.basic,
@@ -422,6 +447,8 @@ export class RegistrationWizardComponent {
         email: value.account.email,
         otpVerified: this.otpVerified(),
         otp: value.account.otp,
+        password: value.account.password,
+        confirmPassword: value.account.confirmPassword,
       },
       profileType: value.profileType,
       basic: value.basic,

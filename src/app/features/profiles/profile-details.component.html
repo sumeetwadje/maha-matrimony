@@ -12,17 +12,29 @@
         </span>
       </div>
     }
-    <nav>
-      <a routerLink="/member/dashboard">Dashboard</a>
-      <a routerLink="/member/search">Search</a>
-      <a class="active" routerLink="/member/recommended-matches">Matches</a>
-    </nav>
-    <a class="avatar" routerLink="/member/settings" aria-label="Account settings">P</a>
+    @if (publicMode()) {
+      <nav>
+        <a routerLink="/">Home</a>
+        <a routerLink="/find-bride">Find Bride</a>
+        <a routerLink="/find-groom">Find Groom</a>
+      </nav>
+      <div class="public-actions">
+        <a routerLink="/auth/login">Login</a>
+        <a routerLink="/register">Register</a>
+      </div>
+    } @else {
+      <nav>
+        <a routerLink="/member/dashboard">Dashboard</a>
+        <a routerLink="/member/search">Search</a>
+        <a class="active" routerLink="/member/recommended-matches">Matches</a>
+      </nav>
+      <a class="avatar" routerLink="/member/settings" aria-label="Account settings">P</a>
+    }
   </header>
 
   @if (profile(); as profile) {
     <main>
-      <a class="back-link" routerLink="/member/search">← Back to search</a>
+      <a class="back-link" [routerLink]="publicMode() ? '/' : '/member/search'">← Back</a>
 
       @if (actionMessage()) {
         <p class="action-message" role="status">{{ actionMessage() }}</p>
@@ -31,7 +43,11 @@
       <section class="profile-hero">
         <div class="photo-area">
           <div class="main-photo">
-            <img [src]="selectedPhoto()" [alt]="profile.name" />
+            @if (selectedPhoto()) {
+              <img [src]="selectedPhoto()" [alt]="profile.name" />
+            } @else {
+              <div class="photo-placeholder">No profile photo</div>
+            }
             <span class="verified">✓ Verified profile</span>
           </div>
           <div class="photo-thumbnails">
@@ -44,41 +60,65 @@
         </div>
 
         <div class="profile-summary">
-          <p class="eyebrow">{{ profile.community }} · {{ profile.surname }}</p>
-          <h1>{{ profile.name }} <span>{{ profile.age }}</span></h1>
-          <p class="location">{{ profile.location }}</p>
-          <p class="summary-text">{{ profile.about }}</p>
+          @if (publicMode()) {
+            <p class="eyebrow">Profile details</p>
+            <h1>{{ profile.name }} <span>{{ profile.age }}</span></h1>
+            <div class="profile-meta">
+              <p><strong>DOR:</strong> {{ profile.registeredAt ? (profile.registeredAt | date:'dd/MM/yy') : '—' }}</p>
+              <p><strong>Date of birth:</strong> {{ profile.dateOfBirth ? (profile.dateOfBirth | date:'dd/MM/yyyy') : '—' }}</p>
+              <p><strong>Height:</strong> {{ profile.height || '—' }}</p>
+              <p><strong>Residence:</strong> {{ profile.location || '—' }}</p>
+              <p><strong>Native district:</strong> {{ profile.nativeDistrict || '—' }}</p>
+              <p><strong>Education:</strong> {{ profile.education || '—' }}</p>
+              <p><strong>Occupation:</strong> {{ profile.profession || '—' }}</p>
+              <p><strong>Annual income:</strong> {{ profile.annualIncome || '—' }}</p>
+            </div>
+          } @else {
+            <p class="eyebrow">{{ profile.community }} · {{ profile.surname }}</p>
+            <h1>{{ profile.name }} <span>{{ profile.age }}</span></h1>
+            <p class="location">{{ profile.location }}</p>
+            <p class="summary-text">{{ profile.about }}</p>
+          }
 
-          <div class="summary-facts">
-            <div><span>Height</span><strong>{{ profile.height }}</strong></div>
-            <div><span>Education</span><strong>{{ profile.education }}</strong></div>
-            <div><span>Profession</span><strong>{{ profile.profession }}</strong></div>
-            <div><span>Income</span><strong>{{ profile.annualIncome }}</strong></div>
-          </div>
+          @if (!publicMode()) {
+            <div class="summary-facts">
+              <div><span>Height</span><strong>{{ profile.height }}</strong></div>
+              <div><span>Education</span><strong>{{ profile.education }}</strong></div>
+              <div><span>Profession</span><strong>{{ profile.profession }}</strong></div>
+              <div><span>Income</span><strong>{{ profile.annualIncome }}</strong></div>
+            </div>
+          }
 
-          <div class="compatibility">
-            <span>{{ profile.compatibility }}%</span>
-            <div><strong>Compatibility</strong><small>Based on your preferences</small></div>
-          </div>
+          @if (!publicMode()) {
+            <div class="compatibility">
+              <span>{{ profile.compatibility }}%</span>
+              <div><strong>Compatibility</strong><small>Based on your preferences</small></div>
+            </div>
 
-          <div class="primary-actions">
-            <button type="button" [disabled]="isInterestSent()" (click)="expressInterest()">
-              {{ isInterestSent() ? 'Interest sent' : 'Express interest' }}
-            </button>
-            <button type="button" (click)="shortlist()">
-              {{ isShortlisted() ? '✓ Shortlisted' : '♡ Shortlist' }}
-            </button>
-          </div>
-          <div class="secondary-actions">
-            <button type="button" routerLink="/member/messaging">Message</button>
-            <button type="button" (click)="reportProfile()">Report</button>
-            <button type="button" [disabled]="isBlocked()" (click)="blockProfile()">
-              {{ isBlocked() ? 'Blocked' : 'Block' }}
-            </button>
-          </div>
+            <div class="primary-actions">
+              <button type="button" [disabled]="isInterestSent()" (click)="expressInterest()">
+                {{ isInterestSent() ? 'Interest sent' : 'Express interest' }}
+              </button>
+              <button type="button" (click)="shortlist()">
+                {{ isShortlisted() ? '✓ Shortlisted' : '♡ Shortlist' }}
+              </button>
+            </div>
+            <div class="secondary-actions">
+              <button type="button" routerLink="/member/messaging">Message</button>
+              <button type="button" (click)="reportProfile()">Report</button>
+              <button type="button" [disabled]="isBlocked()" (click)="blockProfile()">
+                {{ isBlocked() ? 'Blocked' : 'Block' }}
+              </button>
+            </div>
+          } @else {
+            <div class="public-profile-cta">
+              <a routerLink="/register">Create an account to express interest</a>
+            </div>
+          }
         </div>
       </section>
 
+      @if (!publicMode()) {
       <div class="details-layout">
         <div class="details-column">
           <section class="detail-card">
@@ -170,6 +210,7 @@
           </div>
         </aside>
       </div>
+      }
     </main>
   } @else {
     <main class="not-found">

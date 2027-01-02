@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
+import bcrypt from 'bcryptjs';
 
 import { prisma } from '../lib/prisma.js';
 import { verifyOtp } from '../services/otp.service.js';
@@ -50,6 +51,8 @@ const draftSchema = z.object({
     email: z.string().email().or(z.literal('')),
     otpVerified: z.literal(true),
     otp: z.string().regex(/^\d{6}$/),
+    password: z.string().min(6),
+    confirmPassword: z.string().min(6),
   }),
   profileType: z.enum(['self', 'parent', 'guardian', 'sibling']),
   basic: z.object({
@@ -95,6 +98,15 @@ registrationRouter.post('/', async (request, response, next) => {
   }
 
   const draft = parsed.data;
+  if (draft.account.password !== draft.account.confirmPassword) {
+    response.status(400).json({
+      error: {
+        code: 'PASSWORD_MISMATCH',
+        message: 'Passwords do not match.',
+      },
+    });
+    return;
+  }
   const profileType = draft.profileType.toUpperCase() as
     | 'SELF'
     | 'PARENT'
@@ -139,6 +151,7 @@ registrationRouter.post('/', async (request, response, next) => {
         data: {
           mobileNumber: draft.account.mobileNumber,
           email: draft.account.email || null,
+          passwordHash: await bcrypt.hash(draft.account.password, 12),
         },
       });
       const profile = await transaction.profile.create({

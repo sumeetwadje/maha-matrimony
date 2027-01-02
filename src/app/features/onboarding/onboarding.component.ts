@@ -245,8 +245,8 @@ export class OnboardingComponent {
     const files = Array.from(input.files ?? []);
     this.photoError.set('');
 
-    if (files.length + this.photoPreviews().length > 6) {
-      this.photoError.set('You can upload up to 6 photographs.');
+    if (files.length + this.photoPreviews().length > 5) {
+      this.photoError.set('You can upload up to 5 photographs.');
       return;
     }
 

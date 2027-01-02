@@ -10,6 +10,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { ProfileService } from '../../core/services/profile.service';
+import { MemberProfile } from '../../core/models/profile.models';
 import { LoginService } from '../../core/auth/login.service';
 import { API_BASE_URL } from '../../core/config/api.config';
 import {
@@ -86,11 +87,18 @@ export class DashboardComponent {
   readonly memberSince = signal('');
   readonly profilePhotos = signal<string[]>([]);
   readonly publicMode = signal(false);
+  readonly dashboardStats = signal({
+    newMatches: 0,
+    interestsReceived: 0,
+    interestsSent: 0,
+    shortlisted: 0,
+    profileViews: 0,
+  });
+  readonly recentInterests = signal<RecentInterest[]>([]);
+  readonly matches = signal<MemberProfile[]>([]);
+  readonly dashboardLoading = signal(true);
   private readonly route = inject(ActivatedRoute);
 
-  readonly matches = this.profileService
-    .getRecommendedProfiles('Groom')
-    .slice(0, 3);
 readonly todayDate = signal(new Date().toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'long',
@@ -99,6 +107,7 @@ readonly todayDate = signal(new Date().toLocaleDateString('en-IN', {
 
   constructor() {
     void this.loadProfile();
+    void this.loadDashboard();
     this.publicMode.set(this.route.snapshot.data['publicMode'] === true);
   }
 
@@ -148,7 +157,13 @@ readonly todayDate = signal(new Date().toLocaleDateString('en-IN', {
       }
       this.profile.set(profile);
       this.profileName.set(profile.name);
-      this.profilePhotos.set(profile.photos ?? []);
+      this.profilePhotos.set(
+        (profile.photos ?? []).map((photo) =>
+          photo.startsWith('/uploads/')
+            ? `${API_BASE_URL.replace(/\/api\/v1$/, '')}${photo}`
+            : photo,
+        ),
+      );
       this.memberSince.set(
         new Date(profile.createdAt).toLocaleDateString('en-IN', {
           month: 'short',
@@ -158,6 +173,56 @@ readonly todayDate = signal(new Date().toLocaleDateString('en-IN', {
       this.profileStrength.set(this.calculateProfileStrength(profile));
     } catch {
       this.profile.set(null);
+    }
+  }
+
+  private async loadDashboard(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    this.dashboardLoading.set(true);
+    try {
+      const profileId =
+        sessionStorage.getItem('varmala-profile-id') ??
+        localStorage.getItem('varmala-profile-id');
+      const dashboardProfile = profileId
+        ? await firstValueFrom(
+            this.http.get<RegisteredProfile>(
+              `${API_BASE_URL}/profiles/${profileId}`,
+            ),
+          )
+        : await this.loadProfileByUser();
+      const lookingFor =
+        dashboardProfile?.gender === 'female' ? 'Groom' : 'Bride';
+      const [stats, recommendations] = await Promise.all([
+        firstValueFrom(
+          this.http.get<DashboardStats>(
+            `${API_BASE_URL}/member-actions/dashboard`,
+          ),
+        ),
+        this.profileService.getRecommendations(lookingFor),
+      ]);
+      this.dashboardStats.set({
+        newMatches: stats.newMatches,
+        interestsReceived: stats.interestsReceived,
+        interestsSent: stats.interestsSent,
+        shortlisted: stats.shortlisted,
+        profileViews: stats.profileViews,
+      });
+      this.recentInterests.set(stats.recentInterests ?? []);
+      this.matches.set(recommendations.slice(0, 3));
+    } catch {
+      this.dashboardStats.set({
+        newMatches: 0,
+        interestsReceived: 0,
+        interestsSent: 0,
+        shortlisted: 0,
+        profileViews: 0,
+      });
+      this.recentInterests.set([]);
+      this.matches.set([]);
+    } finally {
+      this.dashboardLoading.set(false);
     }
   }
 
@@ -185,7 +250,7 @@ readonly todayDate = signal(new Date().toLocaleDateString('en-IN', {
   }
 
   private calculateProfileStrength(profile: RegisteredProfile): number {
-    const fields = [
+    const requiredFields = [
       profile.name,
       profile.dateOfBirth,
       profile.gender,
@@ -198,13 +263,26 @@ readonly todayDate = signal(new Date().toLocaleDateString('en-IN', {
       profile.familyType,
       profile.diet,
       profile.rashi,
+    ];
+    const preferenceFields = [
       profile.minAge,
       profile.maxAge,
+      profile.expectedEducation,
+      profile.expectedProfession,
+      profile.preferredLocations,
+      profile.partnerNotes,
     ];
-    const completed = fields.filter((value) =>
+    const completedRequired = requiredFields.filter((value) =>
       value !== null && value !== undefined && value !== '',
     ).length;
-    return Math.round((completed / fields.length) * 100);
+    const completedPreferences = preferenceFields.filter((value) =>
+      value !== null && value !== undefined && value !== '',
+    ).length;
+    const hasPhotos = (profile.photos?.length ?? 0) > 0;
+    const total = requiredFields.length + preferenceFields.length + 1;
+    const completed =
+      completedRequired + completedPreferences + (hasPhotos ? 1 : 0);
+    return Math.round((completed / total) * 100);
   }
 }
 
@@ -226,4 +304,24 @@ interface RegisteredProfile {
   maxAge: number | null;
   createdAt: string;
   photos?: string[];
+  expectedEducation: string | null;
+  expectedProfession: string | null;
+  preferredLocations: string | null;
+  partnerNotes: string | null;
+}
+
+interface DashboardStats {
+  newMatches: number;
+  interestsReceived: number;
+  interestsSent: number;
+  shortlisted: number;
+  profileViews: number;
+  recentInterests: RecentInterest[];
+}
+
+interface RecentInterest {
+  id: string;
+  profileId: string;
+  name: string;
+  createdAt: string;
 }

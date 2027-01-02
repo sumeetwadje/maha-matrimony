@@ -86,6 +86,7 @@ async function main(): Promise<void> {
       diet: 'vegetarian',
       rashi: 'Vrishabha',
       nakshatra: 'Rohini',
+      photos: ['/uploads/test-ananya.svg'],
     },
     {
       mobileNumber: '8806897407',
@@ -108,6 +109,7 @@ async function main(): Promise<void> {
       diet: 'vegetarian',
       rashi: 'Karka',
       nakshatra: 'Punarvasu',
+      photos: ['/uploads/test-prajakta.svg'],
     },
     {
       mobileNumber: '8806897408',
@@ -130,6 +132,7 @@ async function main(): Promise<void> {
       diet: 'vegetarian',
       rashi: 'Tula',
       nakshatra: 'Swati',
+      photos: ['/uploads/test-omkar.svg'],
     },
     {
       mobileNumber: '8806897409',
@@ -152,6 +155,7 @@ async function main(): Promise<void> {
       diet: 'vegetarian',
       rashi: 'Vrishabha',
       nakshatra: 'Rohini',
+      photos: ['/uploads/test-sanket.svg'],
     },
   ];
 
@@ -192,6 +196,7 @@ async function main(): Promise<void> {
         diet: profile.diet,
         rashi: profile.rashi,
         nakshatra: profile.nakshatra,
+        photos: profile.photos,
       },
       create: {
         userId: user.id,
@@ -214,6 +219,7 @@ async function main(): Promise<void> {
         diet: profile.diet,
         rashi: profile.rashi,
         nakshatra: profile.nakshatra,
+        photos: profile.photos,
       },
     });
   }

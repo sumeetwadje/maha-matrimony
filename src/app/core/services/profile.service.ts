@@ -9,6 +9,8 @@ import {
 import { MatchmakingService } from './matchmaking.service';
 import { API_BASE_URL } from '../config/api.config';
 
+const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1$/, '');
+
 const profiles: MemberProfile[] = [
   {
     id: 'varmala-1042',
@@ -304,11 +306,44 @@ export class ProfileService {
         params.set(key, String(value));
       }
     });
-    return firstValueFrom(
+    const profiles = await firstValueFrom(
       this.http.get<MemberProfile[]>(
         `${API_BASE_URL}/search?${params.toString()}`,
       ),
     );
+    return profiles.map((profile) => this.withLocalPhotoUrls(profile));
+  }
+
+  async getPublicProfilesFromApi(
+    filters?: Partial<ProfileSearchFilters>,
+  ): Promise<MemberProfile[]> {
+    const params = new URLSearchParams();
+    Object.entries(filters ?? {}).forEach(([key, value]) => {
+      if (value !== '' && value !== null && value !== undefined) {
+        params.set(key, String(value));
+      }
+    });
+    const profiles = await firstValueFrom(
+      this.http.get<MemberProfile[]>(
+        `${API_BASE_URL}/search/public?${params.toString()}`,
+      ),
+    );
+    return profiles.map((profile) => this.withLocalPhotoUrls(profile));
+  }
+
+  async getPublicProfileFromApi(
+    id: string,
+  ): Promise<MemberProfile | undefined> {
+    try {
+      const profile = await firstValueFrom(
+        this.http.get<MemberProfile>(
+          `${API_BASE_URL}/search/public/profile/${id}`,
+        ),
+      );
+      return this.withLocalPhotoUrls(profile);
+    } catch {
+      return undefined;
+    }
   }
 
   async getProfileFromApi(id: string): Promise<MemberProfile | undefined> {
@@ -316,7 +351,7 @@ export class ProfileService {
       const profile = await firstValueFrom(
         this.http.get<MemberProfile>(`${API_BASE_URL}/search/profile/${id}`),
       );
-      return profile;
+      return this.withLocalPhotoUrls(profile);
     } catch {
       return undefined;
     }
@@ -325,11 +360,12 @@ export class ProfileService {
   async getRecommendations(
     lookingFor: MemberProfile['gender'],
   ): Promise<MemberProfile[]> {
-    return firstValueFrom(
+    const profiles = await firstValueFrom(
       this.http.get<MemberProfile[]>(
         `${API_BASE_URL}/search/recommendations?lookingFor=${lookingFor}`,
       ),
     );
+    return profiles.map((profile) => this.withLocalPhotoUrls(profile));
   }
 
   getProfiles(filters?: Partial<ProfileSearchFilters>): MemberProfile[] {
@@ -471,6 +507,20 @@ export class ProfileService {
     return {
       ...profile,
       compatibility: this.matchmaking.calculate(profile).score,
+    };
+  }
+
+  private withLocalPhotoUrls(profile: MemberProfile): MemberProfile {
+    const photos = (profile.photos ?? []).map((photo) =>
+      photo.startsWith('/uploads/') ? `${API_ORIGIN}${photo}` : photo,
+    );
+    return {
+      ...profile,
+      image:
+        profile.image.startsWith('/uploads/')
+          ? `${API_ORIGIN}${profile.image}`
+          : profile.image,
+      photos,
     };
   }
 }
