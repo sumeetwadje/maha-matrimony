@@ -27,11 +27,25 @@ model User {
   tokenVersion Int      @default(0)
   role         UserRole @default(MEMBER)
   profile      Profile?
+  settings     UserSettings?
   auditLogs    AuditLog[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   @@index([role])
+}
+
+model UserSettings {
+  userId                     String   @id @db.Uuid
+  user                       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verifiedMembersCanView     Boolean  @default(true)
+  showToRecommendedMatches   Boolean  @default(true)
+  hideFromSearch             Boolean  @default(false)
+  activityNotifications      Boolean  @default(true)
+  importantAccountEmails     Boolean  @default(true)
+  marketingUpdates           Boolean  @default(false)
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
 }
 
 model Profile {

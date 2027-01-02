@@ -21,12 +21,17 @@ export class ProfileDetailsComponent {
   readonly profile = signal<MemberProfile | undefined>(undefined);
   readonly selectedPhoto = signal('');
   readonly actionMessage = signal('');
+  readonly publicMode = signal(false);
 
   constructor() {
     void this.profileActions.loadStateFromApi();
+    this.publicMode.set(this.route.snapshot.data['publicMode'] === true);
     const profileId = this.route.snapshot.paramMap.get('profileId');
     if (profileId) {
-      void this.profileService.getProfileFromApi(profileId).then((profile) => {
+      const profileRequest = this.publicMode()
+        ? this.profileService.getPublicProfileFromApi(profileId)
+        : this.profileService.getProfileFromApi(profileId);
+      void profileRequest.then((profile) => {
         this.profile.set(profile);
         if (profile) {
           this.selectedPhoto.set(profile.photos[0]);

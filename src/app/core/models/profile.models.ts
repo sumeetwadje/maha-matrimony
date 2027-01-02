@@ -38,6 +38,9 @@ export interface MemberProfile {
     manglik: string;
   };
   preferences: string[];
+  dateOfBirth?: string;
+  registeredAt?: string;
+  nativeDistrict?: string;
 }
 
 export interface ProfileSearchFilters {

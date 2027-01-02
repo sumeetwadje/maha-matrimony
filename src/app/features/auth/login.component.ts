@@ -71,9 +71,9 @@ export class LoginComponent {
   readonly errorMessage = signal('');
 
   readonly form = this.fb.nonNullable.group({
-    mobileNumber: ['', [Validators.required, Validators.pattern(/^([6-9]\d{9})$/)]],
+    username: ['', Validators.required],
     password: ['', Validators.required],
-    otp: ['', Validators.required],
+    otp: [''],
     rememberMe: [true],
   });
 
@@ -103,9 +103,9 @@ export class LoginComponent {
   }
 
   async sendOtp(): Promise<void> {
-    const mobileControl = this.form.controls.mobileNumber;
-    mobileControl.markAsTouched();
-    if (mobileControl.invalid) {
+    const usernameControl = this.form.controls.username;
+    usernameControl.markAsTouched();
+    if (!/^([6-9]\d{9})$/.test(usernameControl.value)) {
       this.errorMessage.set(this.t('invalidMobile'));
       return;
     }
@@ -113,7 +113,7 @@ export class LoginComponent {
     this.busy.set(true);
     this.errorMessage.set('');
     try {
-      await this.loginService.sendOtp(mobileControl.value);
+      await this.loginService.sendOtp(usernameControl.value);
       this.otpSent.set(true);
     } catch {
       this.errorMessage.set(this.t('invalidMobile'));
@@ -124,17 +124,12 @@ export class LoginComponent {
 
   async submit(): Promise<void> {
     this.form.markAllAsTouched();
-    const mobileControl = this.form.controls.mobileNumber;
-    const credentialControl =
-      this.loginMode() === 'password'
-        ? this.form.controls.password
-        : this.form.controls.otp;
+    const usernameControl = this.form.controls.username;
+    const credentialControl = this.form.controls.password;
 
-    if (mobileControl.invalid || credentialControl.invalid) {
+    if (usernameControl.invalid || credentialControl.invalid) {
       this.errorMessage.set(
-        mobileControl.invalid
-          ? this.t('invalidMobile')
-          : this.t('required'),
+        usernameControl.invalid ? 'Enter your username' : this.t('required'),
       );
       return;
     }
@@ -143,15 +138,8 @@ export class LoginComponent {
     this.errorMessage.set('');
     try {
       const response = await this.loginService.login({
-        mobileNumber: mobileControl.value,
-        password:
-          this.loginMode() === 'password'
-            ? this.form.controls.password.value
-            : undefined,
-        otp:
-          this.loginMode() === 'otp'
-            ? this.form.controls.otp.value
-            : undefined,
+        username: usernameControl.value,
+        password: credentialControl.value,
         rememberMe: this.form.controls.rememberMe.value,
         accountType: this.accountType(),
       });

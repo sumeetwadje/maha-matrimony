@@ -58,6 +58,13 @@ searchRouter.get('/', requireAuth, async (request, response, next) => {
       : null;
     const profiles = await prisma.profile.findMany({
       where: {
+        user: {
+          settings: {
+            is: {
+              hideFromSearch: false,
+            },
+          },
+        },
         ...(filters.lookingFor
           ? { gender: filters.lookingFor === 'Bride' ? 'female' : 'male' }
           : {}),
@@ -120,7 +127,15 @@ searchRouter.get('/', requireAuth, async (request, response, next) => {
           : {}),
       },
       include: {
-        user: { select: { id: true, createdAt: true } },
+        user: {
+          select: {
+            id: true,
+            createdAt: true,
+            settings: {
+              select: { hideFromSearch: true },
+            },
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -182,11 +197,221 @@ searchRouter.get('/recommendations', requireAuth, async (request, response, next
     const subjectProfile = await prisma.profile.findUnique({
       where: { userId: request.auth!.userId },
     });
+
+    searchRouter.get('/public', async (request, response, next) => {
+      const parsed = searchSchema.safeParse(request.query);
+      if (!parsed.success) {
+        response.status(400).json({
+          error: {
+            code: 'INVALID_REQUEST',
+            message: 'Invalid search filters.',
+            details: parsed.error.flatten(),
+          },
+        });
+        return;
+      }
+
+      const filters = parsed.data;
+      const now = new Date();
+      const maxDob = filters.minAge
+        ? new Date(now.getFullYear() - filters.minAge, now.getMonth(), now.getDate())
+        : undefined;
+      const minDob = filters.maxAge
+        ? new Date(now.getFullYear() - filters.maxAge - 1, now.getMonth(), now.getDate())
+        : undefined;
+
+      try {
+        const profiles = await prisma.profile.findMany({
+          where: {
+            ...(filters.lookingFor
+              ? { gender: filters.lookingFor === 'Bride' ? 'female' : 'male' }
+              : {}),
+            ...(maxDob ? { dateOfBirth: { lte: maxDob } } : {}),
+            ...(minDob ? { dateOfBirth: { gte: minDob } } : {}),
+            ...(filters.location
+              ? {
+                  OR: [
+                    { currentCity: { contains: filters.location, mode: 'insensitive' } },
+                    { state: { contains: filters.location, mode: 'insensitive' } },
+                  ],
+                }
+              : {}),
+            ...(filters.education
+              ? { qualification: { contains: filters.education, mode: 'insensitive' } }
+              : {}),
+            ...(filters.profession
+              ? { occupation: { contains: filters.profession, mode: 'insensitive' } }
+              : {}),
+            ...(filters.maritalStatus
+              ? { maritalStatus: { equals: filters.maritalStatus, mode: 'insensitive' } }
+              : {}),
+            ...(filters.heightMin
+              ? { heightCm: { gte: filters.heightMin } }
+              : {}),
+            ...(filters.heightMax
+              ? { heightCm: { lte: filters.heightMax } }
+              : {}),
+            ...(filters.surname
+              ? { surname: { contains: filters.surname, mode: 'insensitive' } }
+              : {}),
+            ...(filters.subCommunity
+              ? { subCommunityId: { contains: filters.subCommunity, mode: 'insensitive' } }
+              : {}),
+            ...(filters.nativeVillage
+              ? { nativeVillage: { contains: filters.nativeVillage, mode: 'insensitive' } }
+              : {}),
+            ...(filters.district
+              ? { district: { contains: filters.district, mode: 'insensitive' } }
+              : {}),
+            ...(filters.taluka
+              ? { taluka: { contains: filters.taluka, mode: 'insensitive' } }
+              : {}),
+            ...(filters.annualIncome
+              ? { annualIncome: { contains: filters.annualIncome, mode: 'insensitive' } }
+              : {}),
+            ...(filters.familyType
+              ? { familyType: { equals: filters.familyType, mode: 'insensitive' } }
+              : {}),
+            ...(filters.diet
+              ? { diet: { equals: filters.diet, mode: 'insensitive' } }
+              : {}),
+            ...(filters.horoscope
+              ? {
+                  OR: [
+                    { rashi: { equals: filters.horoscope, mode: 'insensitive' } },
+                    { nakshatra: { equals: filters.horoscope, mode: 'insensitive' } },
+                  ],
+                }
+              : {}),
+            user: {
+              settings: {
+                hideFromSearch: false,
+              },
+            },
+          },
+          select: {
+            id: true,
+            name: true,
+            dateOfBirth: true,
+            heightCm: true,
+            currentCity: true,
+            state: true,
+            district: true,
+            nativeVillage: true,
+            qualification: true,
+            occupation: true,
+            annualIncome: true,
+            photos: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        });
+
+        response.json(profiles.map((profile) => ({
+          id: profile.id,
+          name: profile.name,
+          age: calculateAge(profile.dateOfBirth),
+          dateOfBirth: profile.dateOfBirth,
+          registeredAt: profile.createdAt,
+          height: profile.heightCm
+            ? `${Math.floor(profile.heightCm / 30.48)} ft ${Math.round((profile.heightCm % 30.48) / 2.54)} in`
+            : '',
+          location: `${profile.currentCity}, ${profile.state}`,
+          nativeDistrict: profile.district ?? profile.nativeVillage ?? profile.state,
+          profession: profile.occupation,
+          education: profile.qualification,
+          annualIncome: profile.annualIncome ?? '',
+          image: profile.photos[0] ?? '',
+          photos: profile.photos,
+          compatibility: 0,
+        })));
+      } catch (error) {
+        next(error);
+      }
+    });
+
+    searchRouter.get('/public/profile/:id', async (request, response, next) => {
+      const parsed = z.string().uuid().safeParse(request.params.id);
+      if (!parsed.success) {
+        response.status(400).json({
+          error: { code: 'INVALID_REQUEST', message: 'Invalid profile ID.' },
+        });
+        return;
+      }
+      try {
+        const profile = await prisma.profile.findUnique({
+          where: { id: parsed.data },
+          select: {
+            id: true,
+            name: true,
+            dateOfBirth: true,
+            heightCm: true,
+            currentCity: true,
+            state: true,
+            district: true,
+            nativeVillage: true,
+            qualification: true,
+            occupation: true,
+            annualIncome: true,
+            photos: true,
+            createdAt: true,
+            user: {
+              select: {
+                settings: {
+                  select: { hideFromSearch: true },
+                },
+              },
+            },
+          },
+        });
+        if (!profile || profile.user.settings?.hideFromSearch) {
+          response.status(404).json({
+            error: { code: 'PROFILE_NOT_FOUND', message: 'Profile was not found.' },
+          });
+          return;
+        }
+        response.json({
+          id: profile.id,
+          name: profile.name,
+          age: calculateAge(profile.dateOfBirth),
+          dateOfBirth: profile.dateOfBirth,
+          registeredAt: profile.createdAt,
+          height: profile.heightCm
+            ? `${Math.floor(profile.heightCm / 30.48)} ft ${Math.round((profile.heightCm % 30.48) / 2.54)} in`
+            : '',
+          location: `${profile.currentCity}, ${profile.state}`,
+          nativeDistrict: profile.district ?? profile.nativeVillage ?? profile.state,
+          profession: profile.occupation,
+          education: profile.qualification,
+          annualIncome: profile.annualIncome ?? '',
+          image: profile.photos[0] ?? '',
+          photos: profile.photos,
+        });
+      } catch (error) {
+        next(error);
+      }
+    });
     const profiles = await prisma.profile.findMany({
       where: {
         gender: lookingFor === 'Bride' ? 'female' : 'male',
+        user: {
+          settings: {
+            is: {
+              showToRecommendedMatches: true,
+            },
+          },
+        },
       },
-      include: { user: { select: { id: true } } },
+      include: {
+        user: {
+          select: {
+            id: true,
+            settings: {
+              select: { showToRecommendedMatches: true },
+            },
+          },
+        },
+      },
       take: 12,
       orderBy: { createdAt: 'desc' },
     });

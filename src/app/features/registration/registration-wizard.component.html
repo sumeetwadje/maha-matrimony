@@ -157,6 +157,32 @@
                   <span>{{ t('email') }} <small>{{ t('optional') }}</small></span>
                   <input type="email" autocomplete="email" formControlName="email" />
                 </label>
+
+                <label>
+                  <span>{{ t('password') }} <em>*</em></span>
+                  <input
+                    type="password"
+                    autocomplete="new-password"
+                    formControlName="password"
+                    [placeholder]="t('passwordHint')"
+                  />
+                  @if (form.controls.account.controls.password.touched && form.controls.account.controls.password.invalid) {
+                    <small class="error">{{ t('passwordHint') }}</small>
+                  }
+                </label>
+
+                <label>
+                  <span>{{ t('confirmPassword') }} <em>*</em></span>
+                  <input
+                    type="password"
+                    autocomplete="new-password"
+                    formControlName="confirmPassword"
+                    [placeholder]="t('passwordHint')"
+                  />
+                  @if (form.controls.account.controls.confirmPassword.touched && form.controls.account.controls.confirmPassword.invalid) {
+                    <small class="error">{{ t('passwordMismatch') }}</small>
+                  }
+                </label>
               </div>
             }
             @case (2) {

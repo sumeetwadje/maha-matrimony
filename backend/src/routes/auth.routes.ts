@@ -115,13 +115,16 @@ authRouter.post('/password/reset', async (request, response, next) => {
 
 authRouter.post('/login', async (request, response, next) => {
   const schema = z.object({
-    mobileNumber: z.string().regex(/^([6-9]\d{9})$/),
+    username: z.string().trim().min(1).optional(),
+    mobileNumber: z.string().trim().min(1).optional(),
     password: z.string().min(6).optional(),
     otp: z.string().regex(/^\d{6}$/).optional(),
     accountType: z.enum(['member', 'admin']),
   }).refine(
-    (value) => value.password !== undefined || value.otp !== undefined,
-    { message: 'Provide a password or OTP.' },
+    (value) =>
+      (value.username !== undefined || value.mobileNumber !== undefined) &&
+      (value.password !== undefined || value.otp !== undefined),
+    { message: 'Provide a username and password or OTP.' },
   );
   const parsed = schema.safeParse(request.body);
 
@@ -129,7 +132,7 @@ authRouter.post('/login', async (request, response, next) => {
     response.status(400).json({
       error: {
         code: 'INVALID_REQUEST',
-        message: 'Provide a valid mobile number, password and account type.',
+        message: 'Provide a valid username, password and account type.',
         details: parsed.error.flatten(),
       },
     });
@@ -137,9 +140,11 @@ authRouter.post('/login', async (request, response, next) => {
   }
 
   try {
+    const username =
+      parsed.data.username ?? parsed.data.mobileNumber!;
     if (parsed.data.otp !== undefined) {
       const verified = await verifyOtp(
-        parsed.data.mobileNumber,
+        username,
         parsed.data.otp,
       );
       if (!verified) {
@@ -150,7 +155,7 @@ authRouter.post('/login', async (request, response, next) => {
       }
     }
 
-    const result = await login(parsed.data);
+    const result = await login({ ...parsed.data, username });
     if (!result) {
       response.status(401).json({
         error: {
